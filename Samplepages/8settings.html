@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Insight Sphere Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#6B8AAB",
+              "background-light": "#F7F9FC",
+              "text-primary": "#2D3748",
+              "text-secondary": "#718096",
+              "border-color": "#E2E8F0",
+            },
+            fontFamily: {
+              display: ["Manrope"],
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light font-display text-text-primary">
+<div class="flex h-screen flex-col">
+<header class="sticky top-0 z-10 flex items-center justify-between border-b border-border-color bg-background-light/80 p-4 backdrop-blur-sm">
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary hover:bg-slate-200">
+<span class="material-symbols-outlined"> arrow_back </span>
+</button>
+<h1 class="text-lg font-bold">Settings</h1>
+<div class="h-10 w-10"></div>
+</header>
+<main class="flex-1 overflow-y-auto">
+<div class="p-4">
+<section class="mb-8">
+<h2 class="mb-2 px-4 text-sm font-semibold text-text-secondary">Account</h2>
+<div class="rounded-xl bg-white">
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<img alt="User avatar" class="h-14 w-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyKqKseyaI5ScJkDK3puxWZjc2RXpLIEM184Lngelzz8flmuSaj_1XuRiM6CQN7h8xLnLLN4w0bkU0wlOWg0gqJmki91hVvJ0_mhuwYpP8oNl5g_nqnLMcxao4xekTn1N2AiUJQtOr3lTU1QXcVAwOmxqiEWbqgHHKYIwBctqjKZuNPft-h-Nk4gjAkXQKWUTjwJrXDjh8OeIdrd6puWPuGVzQIdsGAgFLo_-ajOEorX4Eo9KYfGcFGW1gpt614RS8ZQkDMsSouQEs"/>
+<div class="flex-1">
+<p class="font-medium text-text-primary">Alex Morgan</p>
+<p class="text-sm text-text-secondary">alex.morgan@email.com</p>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+<div class="mx-4 border-t border-border-color"></div>
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> workspace_premium </span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-text-primary">Subscription</p>
+<p class="text-sm text-text-secondary">Manage your subscription</p>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+</div>
+</section>
+<section class="mb-8">
+<h2 class="mb-2 px-4 text-sm font-semibold text-text-secondary">Preferences</h2>
+<div class="rounded-xl bg-white">
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> notifications </span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-text-primary">Notifications</p>
+<p class="text-sm text-text-secondary">Manage notifications</p>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+<div class="mx-4 border-t border-border-color"></div>
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> link </span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-text-primary">Connected Accounts</p>
+<p class="text-sm text-text-secondary">Manage connected services</p>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+<div class="mx-4 border-t border-border-color"></div>
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> monitoring </span>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+<div class="mx-4 border-t border-border-color"></div>
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> shield </span>
+</div>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+</div>
+</section>
+<section class="mb-8">
+<h2 class="mb-2 px-4 text-sm font-semibold text-text-secondary">Support</h2>
+<div class="rounded-xl bg-white">
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> feedback </span>
+</div>
+<p class="flex-1 font-medium text-text-primary">Feedback</p>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+<div class="mx-4 border-t border-border-color"></div>
+<a class="flex items-center gap-4 p-4 hover:bg-slate-100/50" href="#">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined"> help_center </span>
+</div>
+<p class="flex-1 font-medium text-text-primary">Help &amp; Support</p>
+<span class="material-symbols-outlined text-slate-400"> chevron_right </span>
+</a>
+</div>
+</section>
+<div class="mt-8">
+<button class="w-full rounded-lg bg-primary py-3 text-center font-bold text-white transition-colors hover:bg-primary/90">Log Out</button>
+</div>
+</div>
+</main>
+</div>
+</body></html>

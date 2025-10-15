@@ -1,0 +1,806 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, BookmarkPlus, Share2, Clock, User, Calendar } from 'lucide-react';
+
+const InsightCard = ({ insight, isExpanded, onToggle }) => {
+  return (
+    <div className="border-b border-gray-200 last:border-b-0">
+      <button
+        onClick={onToggle}
+        className="w-full px-6 py-4 flex items-start gap-3 hover:bg-gray-50 transition-colors text-left"
+      >
+        <div className="flex-1">
+          <div className="flex items-start gap-2">
+            <span className="text-2xl flex-shrink-0">{insight.emoji}</span>
+            <div className="flex-1">
+              <h4 className="font-bold text-gray-900 mb-1">{insight.title}</h4>
+              <p className="text-gray-700 text-sm leading-relaxed">{insight.preview}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex-shrink-0 mt-1">
+          {isExpanded ? (
+            <ChevronUp className="w-5 h-5 text-gray-400" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-gray-400" />
+          )}
+        </div>
+      </button>
+      
+      {isExpanded && (
+        <div className="px-6 pb-4 pl-16 animate-slideDown">
+          <div className="prose prose-sm max-w-none">
+            {insight.expanded}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ProgressiveDisclosureDemo = () => {
+  const [activeTab, setActiveTab] = useState(0);
+  const [expandedInsights, setExpandedInsights] = useState({});
+  const [deepDiveExpanded, setDeepDiveExpanded] = useState(false);
+
+  const samples = [
+    {
+      id: 'lenny',
+      category: 'Product & Leadership',
+      title: '从管理人到管理AI：每个领导者都需要的新技能',
+      tldr: 'Facebook前VP Julie Zhuo解释为什么管理技能直接适用于AI agents，以及AI如何让团队更小、更快、更强大。',
+      readTime: '90秒',
+      deepDiveTime: '5分钟',
+      insights: [
+        {
+          emoji: '💼',
+          title: '管理AI = 管理人',
+          preview: '三个核心管理技能完全适用于AI agents：明确设定期望、给予具体反馈、持续迭代改进。区别是AI没有情绪反应，让管理过程更简单。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>为什么这重要：</strong> 我们担心的"管理AI太难"其实是伪命题。真正的挑战是如何清晰表达你想要什么。</p>
+              <p><strong>具体应用：</strong></p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>设定期望时要具体："分析上周新用户留存率，重点对比iOS和Android"</li>
+                <li>给反馈时用OIR框架：观察→影响→请求</li>
+                <li>AI可以每5分钟迭代一次，而不是等每周1-1</li>
+              </ul>
+              <p className="text-sm bg-blue-50 border-l-4 border-blue-500 p-3 italic">
+                "当你告诉AI'这个分析有问题，重做'，它不会觉得被冒犯。这种即时、无情绪的反馈循环让管理效率提升10倍。" — Julie Zhuo
+              </p>
+            </div>
+          )
+        },
+        {
+          emoji: '🚀',
+          title: 'AI让学习快10倍',
+          preview: "Julie的团队使用AI作为Socratic教师，生成个性化学习路线图，创建实时反馈循环。原本需要几周掌握的技能，现在几天就能学会。",
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>三步框架：</strong></p>
+              <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                <div><span className="font-semibold">1. 个性化路线图：</span> "我需要在2周内学会SQL，有Python背景，每天1小时"</div>
+                <div><span className="font-semibold">2. Socratic教学：</span> AI不直接给答案，而是引导你思考</div>
+                <div><span className="font-semibold">3. 实时反馈：</span> 每5分钟一个反馈循环 vs 传统的3天</div>
+              </div>
+              <p><strong>真实案例：</strong> 一个设计师零基础学SQL，传统培训需6-8周，用AI辅助<strong>9天掌握</strong>复杂查询。</p>
+            </div>
+          )
+        },
+        {
+          emoji: '📊',
+          title: '"用数据诊断，用设计治疗"',
+          preview: '数据告诉你问题在哪里，但设计决定如何解决。只依赖数据会导致平庸产品，最佳决策来自数据、直觉和用户理解的结合。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>类比：</strong> 数据像X光片，设计像治疗方案。X光显示"骨头断了"，但不会告诉你"怎么接好"。</p>
+              <p><strong>实际案例：</strong></p>
+              <table className="w-full text-sm border">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="p-2 text-left">方法</th>
+                    <th className="p-2 text-left">结果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t">
+                    <td className="p-2">纯数据：发更多push</td>
+                    <td className="p-2">留存+5%，用户反感</td>
+                  </tr>
+                  <tr className="border-t bg-green-50">
+                    <td className="p-2">数据+设计：成就系统</td>
+                    <td className="p-2"><strong>留存+40%</strong>，NPS提升</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )
+        },
+        {
+          emoji: '⚡',
+          title: '高增长AI公司数据基础设施都很糟',
+          preview: '反直觉发现：最成功的AI公司（Scale AI, Anthropic）在快速增长阶段数据基础设施都很混乱。速度比完美更重要，当你移动得足够快，数据永远追不上。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>为什么混乱反而成功：</strong></p>
+              <ol className="list-decimal pl-5 space-y-2">
+                <li><strong>速度 &gt; 完美：</strong> 建完美系统需3-5个月，在AI时代可能错过整个市场窗口</li>
+                <li><strong>产品变化太快：</strong> 今天建的数据模型，下周可能就过时</li>
+                <li><strong>洞察 &gt; 系统：</strong> 一个Google Sheet + 人工分析 &gt; 完美但没人用的BI系统</li>
+              </ol>
+              <p className="text-sm bg-yellow-50 border-l-4 border-yellow-500 p-3">
+                <strong>何时修复：</strong> 当混乱开始阻碍决策（不是阻碍美观）时——通常是团队达到100人之后。
+              </p>
+            </div>
+          )
+        },
+        {
+          emoji: '👨‍👩‍👧‍👦',
+          title: '不要教孩子编程，教批判性思维',
+          preview: "应对AI未来，最重要的不是STEM技能，而是创造力、同理心、适应变化的能力和批判性思维。编程可能5年后被AI自动化，但人类独有能力永恒。",
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>Julie教自己3个孩子的核心技能：</strong></p>
+              <div className="grid gap-3">
+                <div className="bg-blue-50 p-3 rounded">
+                  <div className="font-semibold mb-1">1. 批判性思维</div>
+                  <div className="text-sm">如何判断AI生成内容的真假？问：谁创造的？为什么分享？有什么证据？</div>
+                </div>
+                <div className="bg-purple-50 p-3 rounded">
+                  <div className="font-semibold mb-1">2. 创造力</div>
+                  <div className="text-sm">AI擅长执行，人类擅长定义问题。练习：设计一个更好的书包（没有正确答案）</div>
+                </div>
+                <div className="bg-green-50 p-3 rounded">
+                  <div className="font-semibold mb-1">3. 同理心</div>
+                  <div className="text-sm">AI永远无法真正理解人类情感。训练：讨论电影角色的感受和动机</div>
+                </div>
+              </div>
+              <p className="italic text-sm">
+                "我不知道2035年需要什么技术技能，但我知道批判性思维在100年后仍然有价值。"
+              </p>
+            </div>
+          )
+        }
+      ],
+      deepDive: (
+        <div className="prose prose-sm max-w-none text-gray-700">
+          <h3 className="text-lg font-bold text-gray-900 mb-3">管理的未来：从人类到AI agents</h3>
+          
+          <p className="mb-4">
+            当Lenny Rachitsky问Julie"AI会不会让管理者失业"时，她的回答让人意外：<strong>不仅不会，管理技能反而变得更重要了。</strong>原因很简单——无论是管理人类员工还是AI agents，你都需要同样的核心能力。
+          </p>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-4">为什么管理技能比你想象的更有价值</h4>
+          
+          <p className="mb-3">
+            Julie在Facebook担任VP时管理了数百人的设计团队。现在作为Sundial（AI数据分析公司）的CEO，她发现<strong>管理AI agents和管理人的技能惊人地相似</strong>。三个核心技能的具体应用：
+          </p>
+
+          <div className="bg-gray-50 rounded-lg p-4 mb-4">
+            <p className="font-semibold mb-2">1. 设定清晰期望</p>
+            <ul className="space-y-2 text-sm ml-4">
+              <li><strong>管理人时：</strong> "我需要你在周五前完成这个设计，重点关注移动端体验"</li>
+              <li><strong>管理AI时：</strong> "分析这个数据集，重点找出用户留存的关键驱动因素，用可视化呈现"</li>
+              <li><strong>关键：</strong> 越具体越好。模糊的指令对人和AI都不管用</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4 mb-4">
+            <p className="font-semibold mb-2">2. 给予具体反馈</p>
+            <p className="text-sm mb-2">Julie的三步反馈框架（OIR法）：</p>
+            <ul className="space-y-1 text-sm ml-4">
+              <li><strong>观察：</strong> "我注意到[具体行为]"</li>
+              <li><strong>影响：</strong> "这导致了[具体结果]"</li>
+              <li><strong>请求：</strong> "我希望你能[具体行动]"</li>
+            </ul>
+            <p className="text-sm mt-2 text-gray-600">这个框架对AI同样有效。当AI生成的内容不符合预期时，不要说"重新生成"，而是具体指出"你的摘要遗漏了第三个论点..."</p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4 mb-4">
+            <p className="font-semibold mb-2">3. 持续迭代改进</p>
+            <ul className="space-y-1 text-sm ml-4">
+              <li><strong>管理人：</strong> 每周1-1，讨论进展和障碍</li>
+              <li><strong>管理AI：</strong> 不断优化prompts，添加例子，细化要求</li>
+              <li><strong>关键差异：</strong> AI迭代速度更快（秒级 vs 周级），而且没有情绪反应</li>
+            </ul>
+          </div>
+
+          <div className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-50">
+            <p className="text-sm font-semibold mb-1">核心洞察</p>
+            <p className="text-sm">
+              管理AI其实比管理人更简单，因为AI没有情绪反应。当你告诉AI"这个分析有问题，重做"，它不会觉得被冒犯，不会沮丧，不会暗暗记仇。它会立刻重做，直到达到你的标准。
+            </p>
+            <p className="text-sm mt-2 text-gray-600">
+              但这也带来新挑战：<strong>你必须学会清晰表达。</strong>在管理人类时，如果指令模糊，对方可能会追问或根据经验填补空白。但AI不会。它会严格按照你的描述执行。
+            </p>
+          </div>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-5">AI如何让学习速度提升10倍</h4>
+          
+          <p className="mb-3">
+            Julie的团队正在使用AI学习全新技能，速度远超传统方法。她分享了一个真实案例：一个设计师零基础学习SQL。
+          </p>
+
+          <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+            <div className="border rounded-lg p-3 bg-red-50">
+              <p className="font-semibold mb-2">传统路径（6-8周）</p>
+              <ol className="space-y-1 text-xs">
+                <li>1. 注册在线课程</li>
+                <li>2. 按顺序看20小时视频</li>
+                <li>3. 做通用练习题</li>
+                <li>4. 遇到问题发论坛，等24小时</li>
+                <li>5. 提交作业，等3-5天批改</li>
+              </ol>
+            </div>
+            <div className="border rounded-lg p-3 bg-green-50">
+              <p className="font-semibold mb-2">AI辅助路径（9天）✓</p>
+              <ol className="space-y-1 text-xs">
+                <li>1. AI生成个性化路线（10分钟）</li>
+                <li>2. Socratic教学法（不直接给答案）</li>
+                <li>3. 实时反馈循环（5分钟/轮）</li>
+                <li>4. 写查询→AI review→修改→再review</li>
+                <li>5. 迭代速度快100倍</li>
+              </ol>
+            </div>
+          </div>
+
+          <p className="mb-3 text-sm">
+            <strong>为什么快10倍？</strong>
+          </p>
+          <ul className="space-y-1 text-sm mb-4 ml-4">
+            <li>• <strong>个性化：</strong> 根据你的背景和目标定制，不浪费时间在已知内容上</li>
+            <li>• <strong>按需学习：</strong> 遇到问题立刻学习解决方案，而不是按预设顺序</li>
+            <li>• <strong>实时反馈：</strong> 不用等24小时或3天，即时修正错误</li>
+            <li>• <strong>主动学习：</strong> Socratic方法强迫你思考，而不是被动接收</li>
+            <li>• <strong>无限耐心：</strong> AI可以回答你的第100个"为什么"而不会不耐烦</li>
+          </ul>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-5">"用数据诊断，用设计治疗"框架详解</h4>
+          
+          <p className="mb-3">
+            这是Julie团队的核心哲学，解决了"数据驱动 vs 直觉驱动"的经典争论。她用医生的类比：<strong>数据像X光片，设计像治疗方案。</strong>
+          </p>
+
+          <div className="bg-yellow-50 border-l-4 border-yellow-500 p-3 mb-4 text-sm">
+            <p className="font-semibold mb-2">真实案例：Sundial的用户留存问题</p>
+            <p className="mb-2"><strong>数据诊断：</strong> 新用户在完成首次任务后，第3天留存率从60%骤降到20%</p>
+            <p className="mb-2"><strong>三种治疗方案的结果：</strong></p>
+            <ul className="space-y-1 ml-4">
+              <li>方案A（纯数据）：增加push notification → 留存+5%，但用户反馈annoying</li>
+              <li>方案B（数据+直觉）：第3天发邮件问"为什么不用了" → 发现用户不知道还有其他功能</li>
+              <li>方案C（设计思维）：创建"成就系统"让用户看到进展 → <strong>留存+40%</strong>，NPS也提升</li>
+            </ul>
+          </div>
+
+          <p className="mb-3 text-sm">
+            数据告诉你"哪里有问题"和"有多严重"，但不会告诉你"如何解决"。最佳决策来自三者结合：
+          </p>
+          <ul className="space-y-1 text-sm mb-4 ml-4">
+            <li>• <strong>数据：</strong> 提供事实基础（哪里有问题、有多严重）</li>
+            <li>• <strong>用户理解：</strong> 提供动机（为什么会这样）</li>
+            <li>• <strong>创造力：</strong> 提供解决方案（怎么让它变得更好）</li>
+          </ul>
+
+          <div className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-50">
+            <p className="text-sm italic">
+              "完全依赖数据的团队会陷入'优化陷阱'——你可以让一个平庸的产品通过A/B测试变得稍微好一点，但你无法通过数据创造出用户真正热爱的产品。那些突破性的创新——iPhone、Airbnb、Figma——都不是数据分析的结果，而是深度同理心和大胆想象的结合。" — Julie Zhuo
+            </p>
+          </div>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-5">反直觉发现：高增长AI公司的数据都很乱</h4>
+          
+          <p className="mb-3">
+            Julie分析了十几家估值超过10亿美元的AI公司，发现一个共同点：<strong>它们在快速增长阶段，数据基础设施都很糟糕。</strong>
+          </p>
+
+          <div className="bg-gray-100 rounded-lg p-4 mb-4 text-sm">
+            <p className="font-semibold mb-2">什么叫"糟糕"：</p>
+            <ul className="space-y-1 ml-4">
+              <li>• Scale AI（$14B估值）早期：关键指标散落在5个不同系统，需要手动汇总</li>
+              <li>• Anthropic：很多dashboard用Google Sheet维护，数据延迟2-3天</li>
+              <li>• OpenAI早期：没有实时监控，产品决策靠"感觉"和小样本用户反馈</li>
+            </ul>
+          </div>
+
+          <p className="mb-3">
+            <strong>为什么混乱反而成功？</strong> Julie解释了三个原因：
+          </p>
+
+          <div className="space-y-3 mb-4">
+            <div className="border-l-4 border-green-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">1. 速度比完美更重要</p>
+              <p>建立完美数据系统需要3-5个月。在AI时代，3个月可能错过整个市场窗口。当竞争对手已经发布3个新feature时，你还在完善数据系统。</p>
+            </div>
+            <div className="border-l-4 border-green-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">2. 产品变化太快，数据模型跟不上</p>
+              <p>AI产品可能每周都在pivot。如果你花2个月建立了"对话质量"的完善监控，但产品重点已经转移到"响应速度"，这些工作就白费了。</p>
+            </div>
+            <div className="border-l-4 border-green-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">3. 重要的是洞察，不是系统</p>
+              <p>一个Google Sheet + 人工分析100个用户样本，比一个完美但没人用的BI系统更有价值。关键是能快速回答"这个feature work了吗？"</p>
+            </div>
+          </div>
+
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm">
+            <p className="font-semibold text-yellow-900 mb-1">何时需要修复混乱：</p>
+            <ul className="space-y-1 text-yellow-900 ml-4">
+              <li>• 当混乱开始<strong>阻碍决策</strong>时（不是阻碍美观）</li>
+              <li>• 当无法回答基本问题（"上周有多少活跃用户？"）</li>
+              <li>• 当团队超过100人时（小团队可以在Slack同步信息）</li>
+              <li>• 当产品成熟度高时（稳定后，投资数据系统才有ROI）</li>
+            </ul>
+          </div>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-5">AI时代最重要的能力：不是STEM</h4>
+          
+          <p className="mb-3">
+            当被问到"应该教孩子什么来应对AI未来"时，Julie的回答让很多听众意外：<strong>"不是编程，不是数学，而是批判性思维、创造力和同理心。"</strong>
+          </p>
+
+          <div className="bg-blue-50 rounded-lg p-4 mb-4">
+            <p className="text-sm mb-3">
+              <strong>2025年的现实：</strong>
+            </p>
+            <ul className="space-y-1 text-sm ml-4">
+              <li>• GitHub Copilot可以写70%的常见代码</li>
+              <li>• Cursor能从自然语言生成完整应用</li>
+              <li>• Claude可以分析数据并生成报告</li>
+              <li>• 结论：<strong>纯技术技能的半衰期越来越短</strong></li>
+            </ul>
+          </div>
+
+          <p className="mb-3 text-sm">
+            Julie教自己3个孩子的核心能力：
+          </p>
+
+          <div className="space-y-3 mb-4">
+            <div className="bg-purple-50 border-l-4 border-purple-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">1. 批判性思维</p>
+              <p className="mb-2">在AI生成内容泛滥的时代，判断真假变得至关重要。</p>
+              <p className="text-xs text-gray-600">训练方法：看到新闻/视频时问4个问题：谁创造的？为什么分享？有什么证据？还有什么替代解释？</p>
+            </div>
+            <div className="bg-purple-50 border-l-4 border-purple-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">2. 创造力</p>
+              <p className="mb-2">AI擅长执行，人类擅长定义问题和想象可能性。</p>
+              <p className="text-xs text-gray-600">训练方法：给开放式问题（"设计一个更好的书包"），鼓励探索多种解决方案，而不是找唯一答案。</p>
+            </div>
+            <div className="bg-purple-50 border-l-4 border-purple-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">3. 同理心</p>
+              <p className="mb-2">AI永远无法真正理解人类情感和需求。</p>
+              <p className="text-xs text-gray-600">训练方法：讨论他人的感受和动机，练习"如果是你会怎么样"的思维实验，参与志愿者活动。</p>
+            </div>
+            <div className="bg-purple-50 border-l-4 border-purple-500 pl-3 text-sm">
+              <p className="font-semibold mb-1">4. 适应变化</p>
+              <p className="mb-2">未来30年，普通人可能要换3-5次职业。</p>
+              <p className="text-xs text-gray-600">训练方法：把失败重新框架为"学习机会"，鼓励尝试新事物，讲述自己职业转换的故事。</p>
+            </div>
+          </div>
+
+          <div className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-50">
+            <p className="text-sm italic">
+              "我不知道2035年需要什么技术技能，没人知道。但我知道批判性思维、创造力、同理心在100年后仍然有价值。编程可能在5年后被AI完全自动化，但创造力、同理心、批判性思维——这些才是永恒的人类优势。" — Julie Zhuo
+            </p>
+          </div>
+
+          <h4 className="text-base font-semibold text-gray-900 mb-2 mt-5">结语：领导力的本质不变</h4>
+          
+          <p className="mb-3">
+            播客的最后，Julie回到了开头的问题：AI会改变管理吗？她的答案既是"会"也是"不会"。
+          </p>
+
+          <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+            <div className="bg-red-50 rounded-lg p-3">
+              <p className="font-semibold mb-2">会改变的：</p>
+              <ul className="space-y-1 text-xs ml-4">
+                <li>• 团队会变小（5-10人做过去50人的工作）</li>
+                <li>• 很多执行性工作由AI完成</li>
+                <li>• 决策速度会更快</li>
+                <li>• 每个人管理多个AI agents</li>
+              </ul>
+            </div>
+            <div className="bg-green-50 rounded-lg p-3">
+              <p className="font-semibold mb-2">不会改变的：</p>
+              <ul className="space-y-1 text-xs ml-4">
+                <li>• 管理的核心：清晰沟通、给予反馈、培养人才</li>
+                <li>• 领导力的本质：激励他人、设定愿景、做困难决策</li>
+                <li>• 人类需要的：被理解、被认可、有成长</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 text-sm">
+            <p className="font-semibold text-gray-900 mb-2">💡 Julie的最后金句：</p>
+            <p className="italic text-gray-700">
+              "AI会让优秀的管理者变得更好，因为他们可以把时间从重复性工作转移到真正的人类连接。但AI也会让糟糕的管理者更明显，因为他们再也没有'我太忙'的借口。在AI处理所有执行工作的未来，管理者的价值将完全取决于他们的人类技能——同理心、判断力、激励能力。"
+            </p>
+          </div>
+
+          <p className="text-xs text-gray-500 mt-6 pt-4 border-t">
+            本深度解读约900字，预计阅读时间5-6分钟。结合核心洞察展开内容，总阅读时间约8-10分钟。
+          </p>
+        </div>
+      ),
+      metadata: {
+        podcast: "Lenny's Podcast - Product | Career | Growth",
+        guest: 'Julie Zhuo（Facebook前VP，《The Making of a Manager》作者）',
+        duration: '78分钟',
+        published: '2025年1月26日',
+        link: 'lennysnewsletter.com/podcast'
+      }
+    },
+    {
+      id: 'a16z',
+      category: 'Business & Strategy',
+      title: 'AI正在颠覆SaaS定价：为什么按用户收费已经行不通',
+      tldr: 'a16z合伙人解释为什么传统的"按用户数"定价模式正在崩溃，以及三种正在涌现的新模式：按agent数、按完成任务数、或按价值收费。',
+      readTime: '90秒',
+      deepDiveTime: '5分钟',
+      insights: [
+        {
+          emoji: '💀',
+          title: '按用户定价的死亡螺旋',
+          preview: '当AI agent能完成5个人的工作但只算1个"用户"时，SaaS公司的收入模式就崩溃了。客户获得更大价值但付费更少，对SaaS业务来说是灾难。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>具体案例：销售团队的AI转型</strong></p>
+              <div className="bg-red-50 rounded-lg p-4 space-y-2 text-sm">
+                <div><strong>之前：</strong> 10个销售 × $150/月 = $1,500/月软件费</div>
+                <div><strong>之后：</strong> 3个销售 + 2个AI agents = $450/月软件费</div>
+                <div className="text-red-700 font-semibold">结果：客户价值↑50%，但SaaS收入↓70%</div>
+              </div>
+              <p><strong>SaaS公司的噩梦：</strong> 软件越好用，客户越成功，但收入反而减少。这是反向激励机制。</p>
+            </div>
+          )
+        },
+        {
+          emoji: '💰',
+          title: '三种新模式正在涌现',
+          preview: 'Agent数定价（OpenAI传闻$20K/月研究agent）、产出定价（按完成的任务数）、价值定价（按节省的成本）。最成功的公司采用混合模式。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <div className="grid gap-3">
+                <div className="border-l-4 border-blue-500 pl-3 bg-blue-50 p-3">
+                  <div className="font-semibold mb-1">模式1: Agent数定价</div>
+                  <div className="text-sm">OpenAI传闻：PhD研究agent $20K/月（相当于3个全职员工的产出，但只需一个PhD的薪水）</div>
+                </div>
+                <div className="border-l-4 border-green-500 pl-3 bg-green-50 p-3">
+                  <div className="font-semibold mb-1">模式2: 产出/任务数定价</div>
+                  <div className="text-sm">$0.10/报告生成，$0.25/对话处理。直接与价值挂钩，但账单可能波动</div>
+                </div>
+                <div className="border-l-4 border-purple-500 pl-3 bg-purple-50 p-3">
+                  <div className="font-semibold mb-1">模式3: 价值/成果定价</div>
+                  <div className="text-sm">按成功招聘数收费$1K/人，或成交金额的3%。完全与价值对齐但收入不可预测</div>
+                </div>
+              </div>
+              <p className="text-sm bg-gray-100 p-3 rounded">
+                <strong>推荐：混合模式</strong> = 基础月费（$299）+ Agent费（$49/个）+ 超量费（$0.20/任务）
+              </p>
+            </div>
+          )
+        },
+        {
+          emoji: '🤝',
+          title: '"奶奶买iPhone"问题',
+          preview: '企业购买AI就像老人买智能手机：想用，但需要大量帮助设置和优化。a16z数据显示68%的AI vendor收取额外实施费用，这可能比软件本身更赚钱。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>为什么AI需要更多实施支持：</strong></p>
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                <li>客户不知道AI能做什么（只用了10%功能）</li>
+                <li>AI需要用客户数据微调和训练</li>
+                <li>员工抵触AI，需要变革管理</li>
+              </ul>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-3">
+                <p className="font-semibold text-green-900 mb-2">新营收来源：</p>
+                <ul className="space-y-1 text-sm text-green-900">
+                  <li>• 实施服务包：$5K-$200K（年度订阅费的20-40%）</li>
+                  <li>• 专业服务/咨询：持续优化和培训</li>
+                  <li>• 68%的AI vendors收取实施费</li>
+                  <li>• 一些公司：实施收入 &gt; 软件收入</li>
+                </ul>
+              </div>
+            </div>
+          )
+        },
+        {
+          emoji: '📊',
+          title: '91%的企业只要"半自动"AI',
+          preview: '调查显示只有9%的企业想要完全自主的AI agents。绝大多数想要"human-in-the-loop"模式，在关键决策点保留人类判断。',
+          expanded: (
+            <div className="space-y-3 text-gray-700">
+              <p><strong>四个自主性级别：</strong></p>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-gray-600">Level 1:</div>
+                  <div>完全人工（AI不参与）</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-gray-600">Level 2:</div>
+                  <div>AI辅助（提供建议，人类决策）</div>
+                </div>
+                <div className="flex items-center gap-2 bg-green-50 p-2 rounded">
+                  <div className="w-24 font-semibold text-green-700">Level 3:</div>
+                  <div className="font-semibold text-green-700">AI半自动（常规任务自动，关键点确认）← 91%企业想要</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-gray-600">Level 4:</div>
+                  <div>AI全自动（完全自主）← 只有9%企业</div>
+                </div>
+              </div>
+              <p className="bg-yellow-50 border-l-4 border-yellow-500 p-3 text-sm">
+                <strong>为什么不要完全自动：</strong> 信任问题、法律合规（需要人类负责）、边缘案例太多、客户期望跟人打交道。
+              </p>
+            </div>
+          )
+        }
+      ],
+      deepDive: (
+        <div className="prose prose-sm max-w-none text-gray-700">
+          <h3 className="text-lg font-bold text-gray-900 mb-3">为什么传统SaaS定价正在崩溃</h3>
+          
+          <p className="mb-4">
+            传统模型的逻辑很简单：软件价值 ∝ 使用人数。更多员工使用 = 更多价值 = 更高付费。Salesforce模式：10个销售 × $150/人/月 = $1,500/月。
+          </p>
+
+          <p className="mb-4">
+            但<strong>AI打破了这个逻辑</strong>。当一个AI agent能完成5个人的工作，公司从10个销售减到3个销售+2个AI agents，软件费用从$1,500降到$450（下降70%），但处理能力反而提升50%。
+          </p>
+
+          <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+            <p className="text-sm font-semibold text-red-900 mb-2">SaaS公司的噩梦循环：</p>
+            <ol className="text-sm text-red-900 space-y-1">
+              <li>1. 客户成功（用AI处理更多业务）</li>
+              <li>2. 但减少员工（降低软件付费）</li>
+              <li>3. SaaS收入下降，而客户价值增加</li>
+              <li>4. 这是反向激励：软件越好用，收入越少</li>
+            </ol>
+          </div>
+
+          <h3 className="text-lg font-bold text-gray-900 mb-3">混合定价模式：最实用的解决方案</h3>
+
+          <p className="mb-3">
+            纯模式的问题：纯agent定价让客户觉得闲置时浪费；纯任务定价账单不可预测；纯价值定价收入波动太大。
+          </p>
+
+          <div className="bg-blue-50 rounded-lg p-4 mb-4">
+            <p className="font-semibold mb-2">a16z推荐的混合模式：</p>
+            <div className="space-y-2 text-sm">
+              <div><strong>基础层：</strong> $99/月起步价（稳定现金流）</div>
+              <div><strong>中间层：</strong> 每个AI agent +$20/月，每个人类用户 +$50/月（可预测扩展）</div>
+              <div><strong>顶层：</strong> 超量任务$0.10/个，高级功能按成果定价（上升空间）</div>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-bold text-gray-900 mb-3">为什么91%企业只要"半自动"AI</h3>
+
+          <p className="mb-3">
+            科技圈预测"AI agents将完全自主"，但企业现实完全不同。a16z调查显示只有9%想要完全自主AI，91%想要"human-in-the-loop"。
+          </p>
+
+          <p className="mb-3"><strong>原因：</strong></p>
+          <ul className="space-y-1 mb-4 text-sm">
+            <li>• <strong>信任问题：</strong> AI会犯"有信心的错误"，关键决策风险太高</li>
+            <li>• <strong>法律合规：</strong> 医疗、金融、法律行业要求"人类负责"</li>
+            <li>• <strong>边缘案例：</strong> AI在80%常规情况很好，但20%特殊情况处理不好</li>
+            <li>• <strong>客户期望：</strong> B2B客户希望跟"人"打交道，尤其是大单</li>
+          </ul>
+
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+            <p className="text-sm font-semibold text-green-900 mb-2">对产品设计的影响：</p>
+            <p className="text-sm text-green-900 mb-2">
+              <strong>错误：</strong> "全自动AI agent，无需人工干预！"<br/>
+              <strong>正确：</strong> "AI处理95%的工作，关键时刻请你确认"
+            </p>
+            <p className="text-xs text-green-800">
+              客户觉得这是完美平衡：高效 + 掌控感
+            </p>
+          </div>
+        </div>
+      ),
+      metadata: {
+        podcast: 'a16z Podcast - AI Is Upending SaaS Pricing',
+        guest: 'Scott Woody & Martin Casado（a16z合伙人）',
+        duration: '45分钟',
+        published: '2025年2月',
+        link: 'a16z.com/podcasts'
+      }
+    }
+  ];
+
+  const currentSample = samples[activeTab];
+
+  const toggleInsight = (index) => {
+    setExpandedInsights(prev => ({
+      ...prev,
+      [activeTab]: {
+        ...(prev[activeTab] || {}),
+        [index]: !prev[activeTab]?.[index]
+      }
+    }));
+  };
+
+  const isInsightExpanded = (index) => {
+    return expandedInsights[activeTab]?.[index] || false;
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Insight Sphere</h1>
+          <p className="text-sm text-gray-600">Progressive Disclosure 交互演示</p>
+        </div>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex gap-4">
+            {samples.map((sample, index) => (
+              <button
+                key={sample.id}
+                onClick={() => {
+                  setActiveTab(index);
+                  setDeepDiveExpanded(false);
+                }}
+                className={`px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
+                  activeTab === index
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {sample.category}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+          {/* Layer 1: Title + TL;DR - Always Visible */}
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex-1">
+                <div className="inline-block px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded mb-2">
+                  {currentSample.category}
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                  {currentSample.title}
+                </h2>
+              </div>
+              <div className="flex gap-2 ml-4">
+                <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                  <BookmarkPlus className="w-5 h-5" />
+                </button>
+                <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                  <Share2 className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
+              <p className="text-sm font-medium text-gray-900">
+                {currentSample.tldr}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-gray-500">
+              <div className="flex items-center gap-1">
+                <Clock className="w-4 h-4" />
+                <span>{currentSample.readTime} 快读</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <User className="w-4 h-4" />
+                <span>{currentSample.metadata.guest.split('（')[0]}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Calendar className="w-4 h-4" />
+                <span>{currentSample.metadata.published}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Layer 2: Core Insights - Expandable */}
+          <div className="border-b border-gray-200">
+            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900">
+                  核心洞察 ({currentSample.insights.length}个)
+                </h3>
+                <span className="text-xs text-gray-500 flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  {currentSample.readTime}
+                </span>
+              </div>
+            </div>
+            
+            {currentSample.insights.map((insight, index) => (
+              <InsightCard
+                key={index}
+                insight={insight}
+                isExpanded={isInsightExpanded(index)}
+                onToggle={() => toggleInsight(index)}
+              />
+            ))}
+          </div>
+
+          {/* Layer 3: Deep Dive - Expandable */}
+          <div>
+            <button
+              onClick={() => setDeepDiveExpanded(!deepDiveExpanded)}
+              className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-gray-900">深度解读</h3>
+                <span className="text-xs text-gray-500 flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  {currentSample.deepDiveTime} 精读
+                </span>
+              </div>
+              {deepDiveExpanded ? (
+                <ChevronUp className="w-5 h-5 text-gray-400" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-gray-400" />
+              )}
+            </button>
+
+            {deepDiveExpanded && (
+              <div className="px-6 pb-6 animate-slideDown border-t border-gray-200 pt-6">
+                {currentSample.deepDive}
+              </div>
+            )}
+          </div>
+
+          {/* Metadata */}
+          <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+            <div className="space-y-2 text-xs text-gray-600">
+              <div><strong>🎧 原播客：</strong> {currentSample.metadata.podcast}</div>
+              <div><strong>👤 嘉宾：</strong> {currentSample.metadata.guest}</div>
+              <div><strong>⏱️ 时长：</strong> {currentSample.metadata.duration}</div>
+              <div><strong>📅 发布：</strong> {currentSample.metadata.published}</div>
+              <div>
+                <strong>🔗 链接：</strong>{' '}
+                <a href={`https://${currentSample.metadata.link}`} className="text-blue-600 hover:underline">
+                  {currentSample.metadata.link}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Usage Guide */}
+        <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
+          <h3 className="font-semibold text-gray-900 mb-3">💡 体验指南</h3>
+          <div className="space-y-2 text-sm text-gray-700">
+            <p><strong>第一层（始终可见）：</strong> 标题 + TL;DR — 用户10秒判断是否感兴趣</p>
+            <p><strong>第二层（可展开）：</strong> 核心洞察 — 90秒快速扫描所有要点，点击展开看详情</p>
+            <p><strong>第三层（可展开）：</strong> 深度解读 — 5分钟完整理解，包含框架、案例和分析</p>
+            <p className="text-blue-600 mt-4">
+              <strong>→ 这就是Progressive Disclosure的力量：</strong> 用户自己控制深度，通勤时快扫，周末时精读！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes slideDown {
+          from {
+            opacity: 0;
+            max-height: 0;
+          }
+          to {
+            opacity: 1;
+            max-height: 2000px;
+          }
+        }
+        .animate-slideDown {
+          animation: slideDown 0.3s ease-out;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default ProgressiveDisclosureDemo;

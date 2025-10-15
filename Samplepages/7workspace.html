@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stitch Design</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#6B8A9C", // Morandi Blue
+              "background-light": "#F7F9FB", // Light background
+              "background-dark": "#101922",
+              "card-light": "#FFFFFF",
+            },
+            fontFamily: {
+              display: ["Manrope"],
+            },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+          },
+        },
+      };
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light font-display text-gray-800">
+<div class="flex h-screen flex-col">
+<header class="sticky top-0 z-10 bg-background-light/80 backdrop-blur-sm">
+<div class="flex items-center p-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-gray-600">
+<span class="material-symbols-outlined"> menu </span>
+</button>
+<h1 class="flex-1 text-center text-lg font-bold text-gray-900 pr-10">My Workspace</h1>
+</div>
+<div class="border-b border-gray-200">
+<nav class="flex px-4">
+<a class="flex-1 border-b-2 border-primary py-3 text-center text-sm font-semibold text-primary" href="#"> Saved Insights </a>
+<a class="flex-1 border-b-2 border-transparent py-3 text-center text-sm font-medium text-gray-500" href="#"> History </a>
+</nav>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto">
+<div class="p-4">
+<h2 class="text-xl font-bold text-gray-900 mb-4">All Saved Insights</h2>
+<div class="space-y-3">
+<div class="flex items-center gap-4 rounded-xl bg-card-light p-3 shadow-sm">
+<div class="h-16 w-16 shrink-0 rounded-lg bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDdy1Kz_4dPUospY7otYDhYPt1m2gxQqKnQHm9ynZ8CBsbicNgO47a-WbvhRbOcjQA6Wu6yYUyhTnPyzSuK7AAW2ttZS3gMuDxh_jSlrSKOu8_9dyQq78MipizBNSXvG57tbBRDCrRHMAYA_7cO1Xk8CA3ebGvqu1VPjLwAgJ0PNGJBFCB4PrDVMiNsdtnAMwH0hskDu3_9uN2yEUA5-cQpoIk0ljut0Ktk9pKbM4V1NWAlUCPcR6EzJ1xcjFj81116goFKurt_AQga");'></div>
+<div class="flex-1">
+<p class="font-semibold text-gray-800">AI-Powered Diagnostics</p>
+<p class="text-sm text-gray-500">AI in Healthcare</p>
+</div>
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-gray-500">
+<span class="material-symbols-outlined"> more_vert </span>
+</button>
+</div>
+<div class="flex items-center gap-4 rounded-xl bg-card-light p-3 shadow-sm">
+<div class="h-16 w-16 shrink-0 rounded-lg bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDxcZVi4gz9F-lihK1vLhqLJVN28KK_k4T6nDEN6Y_8-Dny8zOl3rMZHNnM_Wx7H9Os5LPj33nr2oDPdJA3wkHpE6mea_oIkHnpeygvaVsb2w7qj_XNNU_a0XQjU34EZVrg-qSSKaanpDAXO-Vor7JBf8uKpgPD5W92lhFBpr7xUGWrQ4ivA8TYNTWlxVzWXJ0LovAfgbw6R43LWQ4UKkiFz9Pbg0VuxfneHyDg1S2pHenz6Z96TiVSHn6yolp8eQ7jK74GOUC0cMO1");'></div>
+<div class="flex-1">
+<p class="font-semibold text-gray-800">Algorithmic Trading</p>
+<p class="text-sm text-gray-500">AI in Finance</p>
+</div>
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-gray-500">
+<span class="material-symbols-outlined"> more_vert </span>
+</button>
+</div>
+<div class="flex items-center gap-4 rounded-xl bg-card-light p-3 shadow-sm">
+<div class="h-16 w-16 shrink-0 rounded-lg bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBfja9z9mseA_DRXAurdEFoD99ADw6FLsqErHLarMH2qjrDc-nh6wjTKTHlQXw8pzn3N2mfRnu_1XHYwyT98djdqYzsrxlBzQuh3isaFm-YGUmgdWnegwNCIHVOzcG4sGUIrd_W2arcVIwLOKYk_URGj8Fgo1TeqHK3sx6VpDt1uj5Eku5YWNzjH1Kz_GAFusiFAsJBO6s4NHCGNyHj521OfjOdLQb3QBARoeYg1d8Kn8FnQt-BCUNV1NJeJY6zgc9SQ5_5LgCxk0E1");'></div>
+<div class="flex-1">
+<p class="font-semibold text-gray-800">Personalized Learning</p>
+<p class="text-sm text-gray-500">AI in Education</p>
+</div>
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-gray-500">
+<span class="material-symbols-outlined"> more_vert </span>
+</button>
+</div>
+<div class="flex items-center gap-4 rounded-xl bg-card-light p-3 shadow-sm">
+<div class="h-16 w-16 shrink-0 rounded-lg bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCmF_Dit7Us-hZY5JZjFxK1-yCKOGCj8kzUVCMK-T0l5s8nPHopdVmPUb2VBskvlhaIK5aO3yIB0m_PflVQgKpUxpKcXsfiFjz0iBtMBQlgFDGXtzgGh1rVlzyFy5xGuW0Z-QZCeNcwrt4_Ws1xDWJRe2z_95lkkq8msh5qDUpsiXmfSPJ2aMzYyViwX5918xZ5y5UqK8mTOmdwiabPv6CiDbcrZ8ztzdhEFEJvIceQI6jbI1lRyJeWWDuQeFJbVTVYV4gFPKLmCHEi");'></div>
+<div class="flex-1">
+<p class="font-semibold text-gray-800">Predictive Analytics</p>
+<p class="text-sm text-gray-500">AI in Marketing</p>
+</div>
+<button class="flex h-10 w-10 items-center justify-center rounded-full text-gray-500">
+<span class="material-symbols-outlined"> more_vert </span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<footer class="sticky bottom-0 border-t border-gray-200 bg-background-light/90 backdrop-blur-sm">
+<nav class="flex items-center justify-around px-2 pb-2 pt-1">
+<a class="flex flex-col items-center gap-1 p-2 text-gray-500" href="#">
+<span class="material-symbols-outlined"> home </span>
+<span class="text-xs font-medium">Insights</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-gray-500" href="#">
+<span class="material-symbols-outlined"> list_alt </span>
+<span class="text-xs font-medium">Sources</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-gray-500" href="#">
+<span class="material-symbols-outlined"> bookmark </span>
+<span class="text-xs font-medium">The Vault</span>
+</a>
+<a class="flex flex-col items-center gap-1 rounded-full bg-primary/10 px-4 py-2 text-primary" href="#">
+<span class="material-symbols-outlined"> business_center </span>
+<span class="text-xs font-bold">Workspace</span>
+</a>
+</nav>
+</footer>
+</div>
+</body></html>

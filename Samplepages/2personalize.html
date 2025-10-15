@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Insight Sphere Onboarding</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+    :root {
+      --morandi-blue: #a3b8c2;
+      --background-light: #f5f5f5;
+    }
+    .interest-tag[data-selected="true"] {
+      background-color: var(--morandi-blue);
+      color: white;
+      border-color: transparent;
+    }
+    .interest-tag[data-selected="true"] .icon-check {
+      display: block;
+    }
+    .interest-tag[data-selected="false"] .icon-check {
+      display: none;
+    }
+    .icon-check {
+      display: none;
+    }
+  </style>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "var(--morandi-blue)",
+            "background-light": "var(--background-light)",
+          },
+          fontFamily: {
+            display: ["Manrope"],
+          },
+          borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+        },
+      },
+    };
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light font-display text-slate-800">
+<div class="flex flex-col h-screen bg-white">
+<header class="p-4 flex items-center justify-between">
+<div></div>
+<h1 class="text-lg font-bold text-slate-900">Insight Sphere</h1>
+<button class="font-bold text-primary">Next</button>
+</header>
+<main class="flex-grow flex flex-col items-center px-4 pt-8 bg-background-light">
+<div class="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mb-6">
+<svg class="h-8 w-8 text-primary" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"></path>
+</svg>
+</div>
+<h2 class="text-3xl font-extrabold text-slate-900 text-center mb-2">What are you interested in?</h2>
+<p class="text-base text-slate-600 text-center mb-8">Select topics to personalize your 'Today's Insights' feed.</p>
+<div class="flex flex-wrap justify-center gap-3" id="interest-container">
+<button class="interest-tag" data-selected="false">#AI Agents</button>
+<button class="interest-tag" data-selected="true">#Product Management</button>
+<button class="interest-tag" data-selected="false">#GTM Strategy</button>
+<button class="interest-tag" data-selected="false">#AI Ethics</button>
+<button class="interest-tag" data-selected="true">#AI Safety</button>
+<button class="interest-tag" data-selected="false">#AI in Healthcare</button>
+<button class="interest-tag" data-selected="false">#AI in Finance</button>
+<button class="interest-tag" data-selected="true">#AI in Education</button>
+<button class="interest-tag" data-selected="false">#AI in Marketing</button>
+<button class="interest-tag" data-selected="false">#AI in Sales</button>
+<button class="interest-tag" data-selected="false">#AI in Customer Service</button>
+<button class="interest-tag" data-selected="false">#AI in Retail</button>
+</div>
+</main>
+<footer class="p-4 pb-8 bg-background-light">
+<button class="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/30">Continue</button>
+</footer>
+</div>
+<script>
+      const interestContainer = document.getElementById("interest-container");
+      const tags = interestContainer.querySelectorAll(".interest-tag");
+      // Shared classes for all tags
+      const baseClasses = "py-2 px-4 rounded-full text-sm font-medium transition-colors duration-200 ease-in-out border".split(" ");
+      // Classes for unselected tags
+      const unselectedClasses = "bg-white border-slate-300 text-slate-700 hover:bg-primary/10".split(" ");
+      // Classes for selected tags
+      const selectedClasses = "bg-primary border-primary text-white".split(" ");
+      // Apply initial styles based on data-selected attribute
+      tags.forEach((tag) => {
+        tag.classList.add(...baseClasses);
+        if (tag.dataset.selected === "true") {
+          tag.classList.add(...selectedClasses);
+        } else {
+          tag.classList.add(...unselectedClasses);
+        }
+      });
+      interestContainer.addEventListener("click", (event) => {
+        const clickedTag = event.target.closest(".interest-tag");
+        if (!clickedTag) return;
+        const isSelected = clickedTag.dataset.selected === "true";
+        // Toggle selection state
+        clickedTag.dataset.selected = isSelected ? "false" : "true";
+        // Toggle classes
+        if (isSelected) {
+          clickedTag.classList.remove(...selectedClasses);
+          clickedTag.classList.add(...unselectedClasses);
+        } else {
+          clickedTag.classList.remove(...unselectedClasses);
+          clickedTag.classList.add(...selectedClasses);
+        }
+      });
+    </script>
+
+</body></html>

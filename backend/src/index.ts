@@ -3,12 +3,36 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { config } from './utils/config';
-import { initDatabase, testConnection, closeDatabase } from './utils/database';
+import { initDatabase, testConnection, closeDatabase, query } from './utils/database';
 import { ApiError } from './types';
 import { getTranscript, checkTranscriptService } from './services/transcriptService';
 import { storeSource, findSourceByUrl, getSourceStats } from './services/sourceService';
+import { generateInsightFromTranscript, calculateClaudeCost } from './services/claudeService';
 
 const app: Application = express();
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
+/**
+ * Normalize layer2_insights to use consistent "emoji" field
+ * (Handles backward compatibility with old "icon" field)
+ */
+function normalizeLayer2Insights(insights: any[]): any[] {
+  return insights.map(insight => {
+    // If using old "icon" field, convert to "emoji"
+    if (insight.icon && !insight.emoji) {
+      return {
+        emoji: insight.icon,
+        title: insight.title,
+        content: insight.content
+      };
+    }
+    // Already using "emoji" field or has both
+    return insight;
+  });
+}
 
 // Middleware
 app.use(helmet()); // Security headers
@@ -120,8 +144,37 @@ app.get('/api/sources/check', async (req: Request, res: Response, next: NextFunc
   }
 });
 
-// End-to-end: Process video URL → Transcript → Database
+// Helper function: Extract YouTube video ID from URL
+function extractVideoId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+
+  return null;
+}
+
+// Helper function: Get video metadata from YouTube (mock for now)
+async function getVideoMetadata(videoId: string) {
+  // TODO: Implement YouTube Data API v3 integration
+  // For now, return mock data
+  return {
+    title: `Video ${videoId}`,
+    channelName: 'Unknown Channel',
+    thumbnailUrl: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+    durationSeconds: 0,
+  };
+}
+
+// End-to-end: Process video URL → Transcript → Insight Generation → Database
 app.post('/api/insights/generate', async (req: Request, res: Response, next: NextFunction) => {
+  const startTime = Date.now();
+
   try {
     const { url } = req.body;
 
@@ -137,50 +190,160 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
     // Step 1: Check if we already have this source
     const existingSource = await findSourceByUrl(url);
 
+    let sourceId: string;
+    let transcriptText: string;
+    let transcriptSource: 'youtube_manual' | 'youtube_auto' | 'whisper' | 'azure_speech' = 'youtube_auto'; // Default
+    let transcriptCost: number = 0;
+    let transcriptLanguage: string | undefined;
+    let videoTitle: string | undefined;
+    let channelName: string | undefined;
+
     if (existingSource) {
       console.log(`✅ Source already exists (cached)`);
-      return res.json({
-        success: true,
-        cached: true,
-        sourceId: existingSource.id,
-        transcript: {
-          length: existingSource.transcript_text.length,
-          source: existingSource.transcript_source,
-          cost: existingSource.whisper_cost_usd,
-        },
-        message: 'Transcript already exists in database',
+      sourceId = existingSource.id;
+      transcriptText = existingSource.transcript_text;
+      transcriptSource = existingSource.transcript_source || 'youtube_auto'; // Default fallback
+      transcriptCost = Number(existingSource.whisper_cost_usd) || 0;
+      videoTitle = existingSource.title || undefined;
+      channelName = existingSource.channel_name || undefined;
+
+      // Check if insight already exists for this source
+      const existingInsightQuery = await query(
+        'SELECT * FROM insights WHERE source_id = $1',
+        [sourceId]
+      );
+
+      if (existingInsightQuery.rows.length > 0) {
+        const insight = existingInsightQuery.rows[0];
+        console.log(`✅ Insight already exists (cached)`);
+
+        return res.json({
+          success: true,
+          cached: true,
+          sourceId,
+          insightId: insight.id,
+          transcript: {
+            length: transcriptText.length,
+            source: transcriptSource,
+            cost: transcriptCost,
+          },
+          insight: {
+            id: insight.id,
+            title: insight.title,
+            category: insight.category,
+            tldr: insight.tldr,
+            layer2Insights: normalizeLayer2Insights(insight.layer2_insights),
+            layer3Content: insight.layer3_content,
+            generationCost: Number(insight.generation_cost_usd) || 0,
+          },
+          message: 'Insight already exists in database (cached)',
+        });
+      }
+    } else {
+      // Step 2: Fetch transcript from service
+      console.log(`⏳ Fetching transcript from service...`);
+      const transcriptResult = await getTranscript(url, {
+        enableWhisper: true,
+        useCache: true,
+      });
+
+      transcriptText = transcriptResult.text;
+      transcriptSource = transcriptResult.source;
+      transcriptCost = transcriptResult.cost;
+      transcriptLanguage = transcriptResult.language;
+
+      // Get video metadata
+      const videoId = extractVideoId(url);
+      if (videoId) {
+        const metadata = await getVideoMetadata(videoId);
+        videoTitle = metadata.title;
+        channelName = metadata.channelName;
+      }
+
+      // Step 3: Store transcript in database
+      console.log(`💾 Storing transcript in database...`);
+      sourceId = await storeSource({
+        url,
+        transcriptText,
+        transcriptSource,
+        cost: transcriptCost,
       });
     }
 
-    // Step 2: Fetch transcript from service
-    console.log(`⏳ Fetching transcript from service...`);
-    const transcriptResult = await getTranscript(url, {
-      enableWhisper: true,
-      useCache: true,
-    });
+    // Step 4: Generate insight using Claude
+    console.log(`🤖 Generating insight with Claude AI...`);
+    const insightResult = await generateInsightFromTranscript(
+      transcriptText,
+      videoTitle,
+      channelName
+    );
 
-    // Step 3: Store in database
-    console.log(`💾 Storing transcript in database...`);
-    const sourceId = await storeSource({
-      url,
-      transcriptText: transcriptResult.text,
-      transcriptSource: transcriptResult.source,
-      cost: transcriptResult.cost,
-    });
+    // Step 5: Store insight in database
+    console.log(`💾 Storing insight in database...`);
+    const claudeCost = calculateClaudeCost(
+      insightResult.usage.input_tokens,
+      insightResult.usage.output_tokens
+    );
+
+    const generationDuration = Math.floor((Date.now() - startTime) / 1000);
+
+    const insightQuery = await query(
+      `INSERT INTO insights (
+        source_id,
+        title,
+        category,
+        tldr,
+        layer2_insights,
+        layer3_content,
+        generation_status,
+        generation_cost_usd,
+        generation_duration_seconds
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING *`,
+      [
+        sourceId,
+        insightResult.title,
+        insightResult.category || null,
+        insightResult.tldr,
+        JSON.stringify(insightResult.core_insights), // Fixed: was layer2_insights
+        JSON.stringify(insightResult.deep_dive), // Fixed: was layer3_content
+        'completed',
+        claudeCost,
+        generationDuration,
+      ]
+    );
+
+    const savedInsight = insightQuery.rows[0];
 
     console.log(`✅ End-to-end processing complete!`);
+    console.log(`📊 Stats:`);
+    console.log(`   - Transcript cost: $${transcriptCost.toFixed(4)}`);
+    console.log(`   - Claude cost: $${claudeCost.toFixed(4)}`);
+    console.log(`   - Total cost: $${(transcriptCost + claudeCost).toFixed(4)}`);
+    console.log(`   - Processing time: ${generationDuration}s`);
 
     res.json({
       success: true,
       cached: false,
       sourceId,
+      insightId: savedInsight.id,
       transcript: {
-        length: transcriptResult.text.length,
-        source: transcriptResult.source,
-        language: transcriptResult.language,
-        cost: transcriptResult.cost,
+        length: transcriptText.length,
+        source: transcriptSource,
+        language: transcriptLanguage,
+        cost: transcriptCost,
       },
-      message: 'Transcript processed and stored successfully',
+      insight: {
+        id: savedInsight.id,
+        title: savedInsight.title,
+        category: savedInsight.category,
+        tldr: savedInsight.tldr,
+        layer2Insights: normalizeLayer2Insights(savedInsight.layer2_insights),
+        layer3Content: savedInsight.layer3_content,
+        generationCost: claudeCost,
+        processingTime: generationDuration,
+      },
+      message: 'Insight generated and stored successfully',
     });
   } catch (error) {
     console.error(`❌ End-to-end processing failed:`, error);

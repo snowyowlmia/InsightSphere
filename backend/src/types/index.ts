@@ -32,7 +32,7 @@ export interface Source {
   duration_seconds: number | null;
   thumbnail_url: string | null;
   transcript_text: string;
-  transcript_source: 'youtube_manual' | 'youtube_auto' | 'whisper' | null;
+  transcript_source: 'youtube_manual' | 'youtube_auto' | 'whisper' | 'azure_speech' | null;
   transcript_language: string | null;  // ISO 639-1 code: 'en', 'zh', 'ja', etc.
   whisper_cost_usd: number;
   processed_at: Date;
@@ -41,7 +41,7 @@ export interface Source {
 
 export interface TranscriptResult {
   text: string;
-  source: 'youtube_manual' | 'youtube_auto' | 'whisper';
+  source: 'youtube_manual' | 'youtube_auto' | 'whisper' | 'azure_speech';
   language: string;  // ISO 639-1 code
   cost: number;
 }

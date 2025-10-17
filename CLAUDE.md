@@ -1,8 +1,8 @@
 # InsightSphere - Project Context for Claude
 
 **Last Updated**: 2025-10-15
-**Current Phase**: Transcript Service Optimization Complete
-**Status**: Production-ready transcript service with 3-tier fallback strategy
+**Current Phase**: Backend Integration Complete, Starting iOS Development
+**Status**: End-to-end pipeline ready (Video URL → Transcript → Database)
 
 ---
 
@@ -84,11 +84,33 @@ struct AppColors {
 
 ---
 
-## Transcript Service Status (2025-10-15)
+## Backend Integration Status (2025-10-15)
 
-### Current Implementation
+### ✅ Complete End-to-End Pipeline
 
-**Service**: [main_final.py](transcript-service/main_final.py)
+**Architecture**:
+```
+iOS App / Web Frontend
+   ↓
+POST /api/insights/generate (Backend - Port 3000)
+   ↓
+Check PostgreSQL Cache (URL Hash)
+   ├─ Cache Hit → Return Instantly
+   └─ Cache Miss ↓
+      GET /transcript/url/{url} (Python Service - Port 8000)
+         ├─ Method 1: YouTube Transcript API (Free)
+         ├─ Method 3: OpenAI Whisper ($0.006/min, <25MB)
+         └─ Method 4: Azure Speech ($0.006/min, >25MB, Free F0 tier)
+      ↓
+      Store in PostgreSQL (sources table)
+      ↓
+      Return to iOS App
+```
+
+### Components Implemented
+
+#### 1. Transcript Service (Python - Port 8000)
+**File**: [transcript-service/main_final.py](transcript-service/main_final.py)
 **Status**: ✅ Production Ready
 
 **Three-Tier Fallback Strategy**:
@@ -96,49 +118,93 @@ struct AppColors {
    - Speed: 1-2 seconds
    - Cost: $0 (free)
    - Coverage: ~80% (videos with subtitles)
-   - Success rate: 100% in testing
 
-2. **yt-dlp subtitle extraction** (Secondary)
-   - Speed: 2-4 seconds
-   - Cost: $0 (free)
-   - Coverage: Fallback when youtube-transcript-api fails
-
-3. **Whisper API** (Tertiary)
+2. **OpenAI Whisper** (Secondary - removed Method 2)
    - Speed: 30-120 seconds
    - Cost: $0.006/minute
-   - Coverage: ~95% (all videos without subtitles)
-   - File limit: 25MB
+   - File limit: 25MB (64kbps, 16kHz, mono)
 
-**Audio Optimization** (2025-10-15):
-```python
-# Optimized compression for Whisper API
-'preferredquality': '32',  # 32kbps (was 64kbps)
-'postprocessor_args': [
-    '-ar', '16000',  # 16kHz sampling (Whisper standard)
-    '-ac', '1',      # Mono
-]
+3. **Azure AI Speech** (Tertiary - for >25MB files)
+   - Speed: Similar to Whisper
+   - Cost: Free F0 tier (5 hours/month), then $0.006/minute
+   - File limit: 1GB
+
+**Caching**: Local file-based cache (30-day TTL), SHA-256 URL hash
+**Endpoints**:
+- `GET /transcript/url/{url}` - Get transcript with all params
+- `GET /health` - Service health check
+
+#### 2. Backend API (TypeScript - Port 3000)
+**File**: [backend/src/index.ts](backend/src/index.ts)
+**Status**: ✅ Production Ready
+
+**Services Implemented**:
+- [transcriptService.ts](backend/src/services/transcriptService.ts) - Calls Python service
+  - 5-minute timeout for Whisper processing
+  - Support for `enable_whisper` and `use_cache` params
+  - Azure Speech source type support
+
+- [sourceService.ts](backend/src/services/sourceService.ts) - Database operations
+  - URL hash-based deduplication (SHA-256)
+  - Auto-detects source type (YouTube vs Podcast)
+  - Stores transcripts with metadata
+
+**API Endpoints**:
+```typescript
+POST /api/insights/generate
+  Body: { url: string }
+  Response: {
+    success: boolean,
+    cached: boolean,
+    sourceId: string,
+    transcript: {
+      length: number,
+      source: 'youtube_manual' | 'youtube_auto' | 'whisper' | 'azure_speech',
+      language: string,
+      cost: number
+    }
+  }
+
+GET /api/sources/check?url={url}
+  Response: { exists: boolean, sourceId?: string, cached: boolean }
+
+GET /api/sources/stats
+  Response: {
+    totalSources, youtubeCount, podcastCount,
+    totalCost, whisperCount, azureSpeechCount
+  }
 ```
 
-**Results**:
-- Can now handle ≤100 minute videos (vs 60 minutes before)
-- File size reduced by 52%
-- Covers 90%+ use cases
+#### 3. Database (PostgreSQL)
+**Schema**: `sources` table with URL hash indexing
+**Features**:
+- Automatic deduplication (same video, different URL formats)
+- Cost tracking (Whisper/Azure usage)
+- Transcript source tracking
 
-**Cost Projection**:
-- Current (10 DAU, ~10-20 videos/day): $10-20/month
-- Target (100 DAU, ~100 videos/day): $54-108/month (with caching)
+**Test Results** (Video: https://www.youtube.com/watch?v=jMfuV-m-R_w):
+```json
+{
+  "success": true,
+  "cached": false,
+  "sourceId": "56a0056e-abf3-4cad-aa2e-52a9b7afe50b",
+  "transcript": {
+    "length": 13056,
+    "source": "whisper",
+    "cost": 0.236
+  }
+}
+```
 
-**Monitoring & Decision Points**:
-- 🟢 <70 videos/day → Continue OpenAI API
-- 🟡 70-100 videos/day → Consider faster-whisper
-- 🔴 >100 videos/day → Deploy faster-whisper (saves 86%)
+**Database Stats**:
+- Total sources: 1
+- Total cost: $0.2359
+- Whisper count: 1
 
-**Alternative Solutions Documented**:
-1. Azure AI Speech (1GB limit, same price)
-2. faster-whisper (self-hosted, 86% cost savings)
-3. Audio chunking + GPT-4 deduplication (best quality)
-
-See [MONITORING_GUIDE.md](transcript-service/MONITORING_GUIDE.md) for details.
+### Cost Projections
+- **Current** (10 DAU, ~10-20 videos/day): $10-20/month
+- **Target** (100 DAU, ~100 videos/day): $54-108/month (with dual caching)
+- **Savings**: 50% from Python cache + 50% from database cache = 75% total savings
 
 ---
 

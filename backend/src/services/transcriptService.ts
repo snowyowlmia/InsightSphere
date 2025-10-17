@@ -70,7 +70,7 @@ export async function getTranscript(
           enable_whisper: enableWhisper,
           use_cache: useCache,
         },
-        timeout: 300000, // 5 minutes (enough for Whisper processing)
+        timeout: 600000, // 10 minutes (handles longer videos with Whisper processing)
       }
     );
 

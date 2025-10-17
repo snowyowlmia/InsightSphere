@@ -1,0 +1,65 @@
+#!/bin/bash
+
+# ==========================================
+# 修复 MarkdownUI 添加问题 - 使用正确的 Git URL
+# ==========================================
+
+set -e
+
+PROJECT_DIR="/Users/yululiu/Documents/InsightSphere/XCode/InsightSphere"
+PROJECT_FILE="$PROJECT_DIR/InsightSphere.xcodeproj"
+
+echo "🔧 修复 MarkdownUI Package 添加问题..."
+echo ""
+echo "❌ 之前的错误原因："
+echo "   URL 缺少 .git 后缀，Xcode 把它当作 Package Collection"
+echo ""
+echo "✅ 正确的解决方案："
+echo ""
+echo "方法 1: 使用正确的 Git URL"
+echo "────────────────────────────────────"
+echo "在 Xcode 的 Package 搜索框中输入："
+echo ""
+echo "  https://github.com/gonzalezreal/swift-markdown-ui.git"
+echo "                                                      ^^^^"
+echo "                                              注意末尾的 .git"
+echo ""
+echo "方法 2: 使用 Xcode 搜索"
+echo "────────────────────────────────────"
+echo "1. 在 Package Dependencies 窗口"
+echo "2. 点击搜索框右侧的下拉菜单"
+echo "3. 选择 'Search Apple and third-party packages'"
+echo "4. 输入: MarkdownUI"
+echo "5. 从结果中选择 'swift-markdown-ui'"
+echo ""
+echo "方法 3: 使用 File 菜单（最简单）"
+echo "────────────────────────────────────"
+echo "1. 在 Xcode 菜单栏："
+echo "   File → Add Package Dependencies..."
+echo ""
+echo "2. 在搜索框输入："
+echo "   https://github.com/gonzalezreal/swift-markdown-ui.git"
+echo ""
+echo "3. 点击 'Add Package'"
+echo ""
+echo "4. 选择 'Dependency Rule': Up to Next Major Version"
+echo "   Version: 2.0.0"
+echo ""
+echo "5. 点击 'Add Package'"
+echo ""
+echo "6. 勾选 'InsightSphere' target 和 'MarkdownUI' 库"
+echo ""
+echo "7. 点击 'Add Package'"
+echo ""
+
+# 打开 Xcode 项目
+echo "📱 正在打开 Xcode 项目..."
+open "$PROJECT_FILE"
+
+echo ""
+echo "✅ 准备完成！"
+echo ""
+echo "请在 Xcode 中使用上述任意一种方法添加 Package。"
+echo ""
+echo "推荐使用方法 3（File 菜单），最简单直接。"
+echo ""

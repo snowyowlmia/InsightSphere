@@ -21,7 +21,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.30.0",
+    "@anthropic-ai/sdk": "^0.67.0",
     "@distube/ytdl-core": "^4.16.12",
     "@supabase/supabase-js": "^2.45.0",
     "axios": "^1.12.2",

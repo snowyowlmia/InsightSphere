@@ -18,6 +18,11 @@ import {
   clearUserHistory,
   getHistoryCount,
 } from './services/userHistoryService';
+import {
+  generateToken,
+  verifyAppleToken,
+  verifyGoogleToken,
+} from './services/authService';
 
 const app: Application = express();
 
@@ -382,6 +387,148 @@ app.get('/api/sources/stats', async (req: Request, res: Response, next: NextFunc
       stats,
     });
   } catch (error) {
+    next(error);
+  }
+});
+
+// ==========================================
+// AUTHENTICATION ENDPOINTS
+// ==========================================
+
+// Apple Sign-In
+app.post('/api/auth/apple', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { identityToken, user } = req.body;
+
+    if (!identityToken) {
+      return res.status(400).json({
+        error: 'Missing identityToken',
+        message: 'Please provide Apple Sign-In identity token',
+      });
+    }
+
+    console.log(`🍎 Apple Sign-In request received`);
+
+    // Verify Apple identity token
+    const appleUser = await verifyAppleToken(identityToken);
+    const appleId = appleUser.sub;  // Apple's unique user ID
+
+    console.log(`✅ Apple token verified for user: ${appleId}`);
+
+    // Check if user already exists
+    let existingUser = await query(
+      'SELECT * FROM users WHERE apple_id = $1',
+      [appleId]
+    );
+
+    let userId: string;
+    let isNewUser = false;
+
+    if (existingUser.rows.length === 0) {
+      // Create new user
+      const email = appleUser.email || user?.email || null;
+      const result = await query(
+        `INSERT INTO users (user_type, apple_id, email, subscription_tier)
+         VALUES ('registered', $1, $2, 'free')
+         RETURNING id, apple_id, email, subscription_tier`,
+        [appleId, email]
+      );
+
+      userId = result.rows[0].id;
+      isNewUser = true;
+      console.log(`✅ Created new user via Apple Sign-In: ${userId}`);
+    } else {
+      userId = existingUser.rows[0].id;
+      console.log(`✅ Existing Apple user logged in: ${userId}`);
+    }
+
+    // Generate JWT token
+    const token = generateToken(userId, 'registered');
+
+    res.json({
+      success: true,
+      user: {
+        id: userId,
+        userType: 'registered',
+        email: appleUser.email || user?.email,
+        subscriptionTier: isNewUser ? 'free' : existingUser.rows[0].subscription_tier,
+      },
+      token,
+      isNewUser,
+      message: isNewUser ? 'Account created successfully' : 'Login successful',
+    });
+  } catch (error) {
+    console.error('❌ Apple Sign-In failed:', error);
+    next(error);
+  }
+});
+
+// Google OAuth
+app.post('/api/auth/google', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({
+        error: 'Missing idToken',
+        message: 'Please provide Google OAuth ID token',
+      });
+    }
+
+    console.log(`🔵 Google OAuth request received`);
+
+    // Verify Google ID token
+    const googleUser = await verifyGoogleToken(idToken);
+    const googleId = googleUser.sub;  // Google's unique user ID
+
+    console.log(`✅ Google token verified for user: ${googleId}`);
+    console.log(`   Email: ${googleUser.email}`);
+
+    // Check if user already exists
+    let existingUser = await query(
+      'SELECT * FROM users WHERE google_id = $1',
+      [googleId]
+    );
+
+    let userId: string;
+    let isNewUser = false;
+
+    if (existingUser.rows.length === 0) {
+      // Create new user
+      const result = await query(
+        `INSERT INTO users (user_type, google_id, email, subscription_tier)
+         VALUES ('registered', $1, $2, 'free')
+         RETURNING id, google_id, email, subscription_tier`,
+        [googleId, googleUser.email]
+      );
+
+      userId = result.rows[0].id;
+      isNewUser = true;
+      console.log(`✅ Created new user via Google OAuth: ${userId}`);
+    } else {
+      userId = existingUser.rows[0].id;
+      console.log(`✅ Existing Google user logged in: ${userId}`);
+    }
+
+    // Generate JWT token
+    const token = generateToken(userId, 'registered');
+
+    res.json({
+      success: true,
+      user: {
+        id: userId,
+        userType: 'registered',
+        email: googleUser.email,
+        name: googleUser.name,
+        picture: googleUser.picture,
+        subscriptionTier: isNewUser ? 'free' : existingUser.rows[0].subscription_tier,
+      },
+      token,
+      isNewUser,
+      message: isNewUser ? 'Account created successfully' : 'Login successful',
+    });
+  } catch (error) {
+    console.error('❌ Google OAuth failed:', error);
     next(error);
   }
 });

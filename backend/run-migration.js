@@ -26,7 +26,7 @@ async function runMigration(filename) {
 
 async function main() {
   try {
-    await runMigration('003_create_insights_table.sql');
+    await runMigration('004_add_user_history.sql');
     console.log('\n✅ All migrations completed successfully!');
     process.exit(0);
   } catch (error) {

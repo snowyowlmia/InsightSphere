@@ -8,6 +8,16 @@ import { ApiError } from './types';
 import { getTranscript, checkTranscriptService } from './services/transcriptService';
 import { storeSource, findSourceByUrl, getSourceStats } from './services/sourceService';
 import { generateInsightFromTranscript, calculateClaudeCost } from './services/claudeService';
+import { authenticateUser, optionalAuth } from './middleware/auth';
+import { getOrCreateUser, getUserProfile, createTestUser } from './services/userService';
+import {
+  addToHistory,
+  getUserHistory,
+  getRecentHistory,
+  removeFromHistory,
+  clearUserHistory,
+  getHistoryCount,
+} from './services/userHistoryService';
 
 const app: Application = express();
 
@@ -370,6 +380,301 @@ app.get('/api/sources/stats', async (req: Request, res: Response, next: NextFunc
     res.json({
       success: true,
       stats,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ==========================================
+// USER MANAGEMENT ENDPOINTS
+// ==========================================
+
+// Create test user (for development/testing)
+app.post('/api/users/test', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email } = req.body;
+    const user = await createTestUser(email);
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        subscriptionTier: user.subscription_tier,
+      },
+      message: 'Test user created successfully. Use this ID in X-User-Id header.',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Get user profile
+app.get('/api/users/me', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+
+    // Ensure user exists
+    await getOrCreateUser(userId);
+
+    const profile = await getUserProfile(userId);
+
+    if (!profile) {
+      return res.status(404).json({
+        error: 'User not found',
+        message: 'User profile not found',
+      });
+    }
+
+    res.json({
+      success: true,
+      profile,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ==========================================
+// USER HISTORY ENDPOINTS
+// ==========================================
+
+// Get user's viewing history (with pagination)
+app.get('/api/users/history', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const limit = parseInt(req.query.limit as string) || 100;
+    const offset = parseInt(req.query.offset as string) || 0;
+    const recent = req.query.recent === 'true'; // Last 7 days only
+
+    let history;
+    if (recent) {
+      history = await getRecentHistory(userId);
+    } else {
+      history = await getUserHistory(userId, limit, offset);
+    }
+
+    const totalCount = await getHistoryCount(userId);
+
+    res.json({
+      success: true,
+      history,
+      pagination: {
+        total: totalCount,
+        limit,
+        offset,
+        hasMore: offset + history.length < totalCount,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Add insight to history (or update last viewed timestamp)
+app.post('/api/users/history/:insightId', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const { insightId } = req.params;
+
+    // Ensure user exists
+    await getOrCreateUser(userId);
+
+    // Verify insight exists
+    const insightCheck = await query('SELECT id FROM insights WHERE id = $1', [insightId]);
+    if (insightCheck.rows.length === 0) {
+      return res.status(404).json({
+        error: 'Insight not found',
+        message: `No insight found with ID: ${insightId}`,
+      });
+    }
+
+    await addToHistory(userId, insightId);
+
+    res.json({
+      success: true,
+      message: 'Added to history successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Remove insight from history
+app.delete('/api/users/history/:insightId', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const { insightId } = req.params;
+
+    await removeFromHistory(userId, insightId);
+
+    res.json({
+      success: true,
+      message: 'Removed from history successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Clear all history
+app.delete('/api/users/history', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+
+    await clearUserHistory(userId);
+
+    res.json({
+      success: true,
+      message: 'All history cleared successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ==========================================
+// USER FAVORITES ENDPOINTS
+// ==========================================
+
+// Get user's favorites
+app.get('/api/users/favorites', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+
+    const result = await query<any>(`
+      SELECT
+        uf.id,
+        uf.created_at as favorited_at,
+        i.id as insight_id,
+        i.title,
+        i.tldr,
+        i.layer2_insights,
+        i.layer3_content,
+        i.created_at,
+        s.id as source_id,
+        s.url as source_url,
+        s.source_type,
+        s.title as video_title,
+        s.channel_name,
+        s.thumbnail_url,
+        s.duration_seconds
+      FROM user_favorites uf
+      INNER JOIN insights i ON uf.insight_id = i.id
+      INNER JOIN sources s ON i.source_id = s.id
+      WHERE uf.user_id = $1
+      ORDER BY uf.created_at DESC
+    `, [userId]);
+
+    res.json({
+      success: true,
+      favorites: result.rows,
+      count: result.rows.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Add to favorites (with freemium limit check)
+app.post('/api/users/favorites/:insightId', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const { insightId } = req.params;
+
+    // Get user profile to check subscription tier
+    const profile = await getUserProfile(userId);
+    if (!profile) {
+      return res.status(404).json({
+        error: 'User not found',
+      });
+    }
+
+    // Check if already favorited
+    const existing = await query(
+      'SELECT id FROM user_favorites WHERE user_id = $1 AND insight_id = $2',
+      [userId, insightId]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.json({
+        success: true,
+        message: 'Already in favorites',
+        currentCount: profile.favoritesCount,
+      });
+    }
+
+    // Check freemium limit
+    if (profile.favoritesCount >= profile.favoritesLimit) {
+      return res.status(403).json({
+        error: 'FAVORITES_LIMIT_REACHED',
+        message: '已达免费收藏上限（10个）。升级至 Pro 解锁无限收藏！',
+        currentCount: profile.favoritesCount,
+        limit: profile.favoritesLimit,
+      });
+    }
+
+    // Verify insight exists
+    const insightCheck = await query('SELECT id FROM insights WHERE id = $1', [insightId]);
+    if (insightCheck.rows.length === 0) {
+      return res.status(404).json({
+        error: 'Insight not found',
+        message: `No insight found with ID: ${insightId}`,
+      });
+    }
+
+    // Add to favorites
+    await query(`
+      INSERT INTO user_favorites (user_id, insight_id)
+      VALUES ($1, $2)
+    `, [userId, insightId]);
+
+    res.json({
+      success: true,
+      message: 'Added to favorites successfully',
+      currentCount: profile.favoritesCount + 1,
+      limit: profile.favoritesLimit,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Remove from favorites
+app.delete('/api/users/favorites/:insightId', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const { insightId } = req.params;
+
+    await query(`
+      DELETE FROM user_favorites
+      WHERE user_id = $1 AND insight_id = $2
+    `, [userId, insightId]);
+
+    res.json({
+      success: true,
+      message: 'Removed from favorites successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Check if insight is favorited
+app.get('/api/users/favorites/:insightId/check', authenticateUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.userId!;
+    const { insightId } = req.params;
+
+    const result = await query(
+      'SELECT id FROM user_favorites WHERE user_id = $1 AND insight_id = $2',
+      [userId, insightId]
+    );
+
+    res.json({
+      success: true,
+      isFavorited: result.rows.length > 0,
     });
   } catch (error) {
     next(error);

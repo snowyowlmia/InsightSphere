@@ -390,6 +390,69 @@ app.get('/api/sources/stats', async (req: Request, res: Response, next: NextFunc
 // USER MANAGEMENT ENDPOINTS
 // ==========================================
 
+// Create anonymous user (device-based)
+app.post('/api/auth/anonymous', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { device_id } = req.body;
+
+    if (!device_id || typeof device_id !== 'string') {
+      return res.status(400).json({
+        error: 'Missing device_id',
+        message: 'Please provide a device_id (iOS device UUID)',
+      });
+    }
+
+    console.log(`📱 Anonymous user request for device: ${device_id.substring(0, 8)}...`);
+
+    // Check if device already has an anonymous user
+    const existing = await query(
+      'SELECT * FROM users WHERE device_id = $1 AND user_type = $2',
+      [device_id, 'anonymous']
+    );
+
+    if (existing.rows.length > 0) {
+      console.log(`✅ Found existing anonymous user: ${existing.rows[0].id}`);
+      return res.json({
+        success: true,
+        user: {
+          id: existing.rows[0].id,
+          userType: 'anonymous',
+          deviceId: device_id,
+          subscriptionTier: existing.rows[0].subscription_tier,
+        },
+        cached: true,
+        message: 'Existing anonymous user found',
+      });
+    }
+
+    // Create new anonymous user
+    const result = await query(
+      `INSERT INTO users (user_type, device_id, subscription_tier)
+       VALUES ('anonymous', $1, 'free')
+       RETURNING id, user_type, device_id, subscription_tier`,
+      [device_id]
+    );
+
+    const newUser = result.rows[0];
+    console.log(`✅ Created new anonymous user: ${newUser.id}`);
+
+    res.json({
+      success: true,
+      user: {
+        id: newUser.id,
+        userType: 'anonymous',
+        deviceId: device_id,
+        subscriptionTier: newUser.subscription_tier,
+      },
+      cached: false,
+      message: 'Anonymous user created successfully',
+    });
+  } catch (error) {
+    console.error('❌ Failed to create anonymous user:', error);
+    next(error);
+  }
+});
+
 // Create test user (for development/testing)
 app.post('/api/users/test', async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -677,6 +740,51 @@ app.get('/api/users/favorites/:insightId/check', authenticateUser, async (req: R
       isFavorited: result.rows.length > 0,
     });
   } catch (error) {
+    next(error);
+  }
+});
+
+// ==========================================
+// ADMIN / MIGRATION ENDPOINTS (Development only)
+// ==========================================
+
+// Run anonymous user migration
+app.post('/api/admin/migrate/anonymous-users', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    console.log('🔄 Running anonymous user migration...');
+
+    // Add user_type column
+    await query(`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS user_type VARCHAR(20) DEFAULT 'registered'
+      CHECK (user_type IN ('anonymous', 'registered'));
+    `);
+
+    // Add device_id column
+    await query(`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS device_id TEXT UNIQUE;
+    `);
+
+    // Create indexes
+    await query(`CREATE INDEX IF NOT EXISTS idx_users_device_id ON users(device_id);`);
+    await query(`CREATE INDEX IF NOT EXISTS idx_users_user_type ON users(user_type);`);
+
+    // Update existing users
+    await query(`UPDATE users SET user_type = 'registered' WHERE user_type IS NULL;`);
+
+    res.json({
+      success: true,
+      message: 'Anonymous user migration completed successfully',
+      changes: [
+        'Added user_type column (anonymous | registered)',
+        'Added device_id column (for device fingerprinting)',
+        'Created indexes for fast lookups',
+        'Updated existing users to registered type'
+      ]
+    });
+  } catch (error) {
+    console.error('❌ Migration failed:', error);
     next(error);
   }
 });

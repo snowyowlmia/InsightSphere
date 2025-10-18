@@ -44,6 +44,11 @@ export interface TranscriptResult {
   source: 'youtube_manual' | 'youtube_auto' | 'whisper' | 'azure_speech';
   language: string;  // ISO 639-1 code
   cost: number;
+  // Video metadata
+  title?: string;
+  channel?: string;
+  thumbnail?: string;
+  duration?: number;  // in seconds
 }
 
 // Insight types

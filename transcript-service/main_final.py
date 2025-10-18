@@ -99,6 +99,10 @@ class TranscriptResponse(BaseModel):
     segment_count: int
     method: str  # 'youtube-transcript-api' | 'yt-dlp-subtitles' | 'whisper'
     processing_time: float
+    # Video metadata
+    title: Optional[str] = None
+    channel: Optional[str] = None
+    thumbnail: Optional[str] = None
 
 
 def extract_video_id(url: str) -> str:
@@ -145,6 +149,45 @@ def clean_whisper_hallucinations(text: str) -> str:
     text = text.strip()
 
     return text
+
+
+def get_video_metadata(video_id: str) -> dict:
+    """
+    Get video metadata using yt-dlp (fast, no API key required)
+    Returns: { title, channel, thumbnail, duration }
+    """
+    logger.info(f"🎬 Fetching metadata for video {video_id}")
+
+    ydl_opts = {
+        'skip_download': True,
+        'quiet': True,
+        'no_warnings': True,
+        'extract_flat': False,  # We need full info
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(f'https://www.youtube.com/watch?v={video_id}', download=False)
+
+            metadata = {
+                'title': info.get('title', 'Unknown Title'),
+                'channel': info.get('uploader') or info.get('channel', 'Unknown Channel'),
+                'thumbnail': info.get('thumbnail') or f'https://img.youtube.com/vi/{video_id}/maxresdefault.jpg',
+                'duration': info.get('duration', 0),  # in seconds
+            }
+
+            logger.info(f"✅ Metadata: {metadata['title'][:50]}... by {metadata['channel']}")
+            return metadata
+
+    except Exception as e:
+        logger.error(f"❌ Failed to get metadata: {str(e)}")
+        # Return fallback metadata
+        return {
+            'title': f'Video {video_id}',
+            'channel': 'Unknown Channel',
+            'thumbnail': f'https://img.youtube.com/vi/{video_id}/maxresdefault.jpg',
+            'duration': 0,
+        }
 
 
 def parse_subtitle_content(content: str) -> str:
@@ -634,10 +677,15 @@ async def get_transcript(
 
     lang_list = [lang.strip() for lang in languages.split(',')]
 
+    # Get video metadata (title, channel, thumbnail)
+    metadata = get_video_metadata(video_id)
+
     # Method 1: youtube-transcript-api
     result = await method1_youtube_transcript_api(video_id, lang_list)
     if result:
         logger.info(f"✅ Success with Method 1 (youtube-transcript-api)")
+        # Add metadata to result
+        result.update(metadata)
         if use_cache:
             cache.set(url, result)
         return TranscriptResponse(**result)
@@ -651,6 +699,8 @@ async def get_transcript(
         result = await method3_whisper_transcription(video_id, max_duration_minutes)
         if result:
             logger.info(f"✅ Success with Method 3 (Whisper)")
+            # Add metadata to result
+            result.update(metadata)
             if use_cache:
                 cache.set(url, result)
             return TranscriptResponse(**result)

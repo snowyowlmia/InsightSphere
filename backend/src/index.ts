@@ -197,6 +197,7 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
     let transcriptLanguage: string | undefined;
     let videoTitle: string | undefined;
     let channelName: string | undefined;
+    let thumbnailUrl: string | undefined;
 
     if (existingSource) {
       console.log(`✅ Source already exists (cached)`);
@@ -206,6 +207,7 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
       transcriptCost = Number(existingSource.whisper_cost_usd) || 0;
       videoTitle = existingSource.title || undefined;
       channelName = existingSource.channel_name || undefined;
+      thumbnailUrl = existingSource.thumbnail_url || undefined;
 
       // Check if insight already exists for this source
       const existingInsightQuery = await query(
@@ -236,6 +238,11 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
             layer3Content: insight.layer3_content,
             generationCost: Number(insight.generation_cost_usd) || 0,
           },
+          source: {
+            title: videoTitle,
+            channel_name: channelName,
+            thumbnail_url: existingSource.thumbnail_url,
+          },
           message: 'Insight already exists in database (cached)',
         });
       }
@@ -252,13 +259,10 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
       transcriptCost = transcriptResult.cost;
       transcriptLanguage = transcriptResult.language;
 
-      // Get video metadata
-      const videoId = extractVideoId(url);
-      if (videoId) {
-        const metadata = await getVideoMetadata(videoId);
-        videoTitle = metadata.title;
-        channelName = metadata.channelName;
-      }
+      // Extract metadata from transcript result (now returned by Python service)
+      videoTitle = transcriptResult.title;
+      channelName = transcriptResult.channel;
+      thumbnailUrl = transcriptResult.thumbnail;
 
       // Step 3: Store transcript in database
       console.log(`💾 Storing transcript in database...`);
@@ -267,6 +271,9 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
         transcriptText,
         transcriptSource,
         cost: transcriptCost,
+        title: videoTitle,
+        channelName: channelName,
+        thumbnailUrl: thumbnailUrl,
       });
     }
 
@@ -342,6 +349,11 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
         layer3Content: savedInsight.layer3_content,
         generationCost: claudeCost,
         processingTime: generationDuration,
+      },
+      source: {
+        title: videoTitle,
+        channel_name: channelName,
+        thumbnail_url: thumbnailUrl,
       },
       message: 'Insight generated and stored successfully',
     });

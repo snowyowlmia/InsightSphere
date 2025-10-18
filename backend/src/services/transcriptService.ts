@@ -18,6 +18,10 @@ interface TranscriptAPIResponse {
   segment_count: number;
   method: string;
   processing_time: number;
+  // Video metadata
+  title?: string;
+  channel?: string;
+  thumbnail?: string;
 }
 
 /**
@@ -84,12 +88,20 @@ export async function getTranscript(
     console.log(`   - Segments: ${data.segment_count}`);
     console.log(`   - Cost: $${data.cost.toFixed(4)}`);
     console.log(`   - Processing time: ${data.processing_time.toFixed(2)}s`);
+    if (data.title) {
+      console.log(`   - Title: ${data.title}`);
+      console.log(`   - Channel: ${data.channel}`);
+    }
 
     return {
       text: data.text,
       source: data.source,
       language: data.language,
       cost: data.cost,
+      title: data.title,
+      channel: data.channel,
+      thumbnail: data.thumbnail,
+      duration: data.duration_seconds,
     };
   } catch (error) {
     if (axios.isAxiosError(error)) {

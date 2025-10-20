@@ -7,6 +7,7 @@ import { initDatabase, testConnection, closeDatabase, query } from './utils/data
 import { ApiError } from './types';
 import { getTranscript, checkTranscriptService } from './services/transcriptService';
 import { storeSource, findSourceByUrl, getSourceStats } from './services/sourceService';
+import { validateContentUrl, normalizeUrl } from './utils/urlValidator';
 import { generateInsightFromTranscript, calculateClaudeCost } from './services/claudeService';
 import { authenticateUser, optionalAuth } from './middleware/auth';
 import { getOrCreateUser, getUserProfile, createTestUser } from './services/userService';
@@ -200,7 +201,27 @@ app.post('/api/insights/generate', async (req: Request, res: Response, next: Nex
       });
     }
 
-    console.log(`\n🚀 Processing video URL: ${url}`);
+    // Validate URL format and type
+    console.log(`\n🔍 Validating URL: ${url}`);
+    const validationResult = validateContentUrl(url);
+
+    if (!validationResult.isValid) {
+      console.log(`❌ Invalid URL: ${validationResult.error}`);
+      return res.status(400).json({
+        error: 'Invalid URL',
+        message: validationResult.error,
+        supportedFormats: [
+          'YouTube videos (youtube.com, youtu.be)',
+          'YouTube Shorts',
+          'Podcast RSS feeds',
+          'Spotify Podcasts',
+          'Apple Podcasts',
+        ],
+      });
+    }
+
+    console.log(`✅ URL validated: ${validationResult.type}`);
+    console.log(`\n🚀 Processing ${validationResult.type} URL: ${url}`);
 
     // Step 1: Check if we already have this source
     const existingSource = await findSourceByUrl(url);

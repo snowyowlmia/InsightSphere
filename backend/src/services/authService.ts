@@ -11,7 +11,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'insightsphere-secret-key-change-in
 const JWT_EXPIRES_IN = '30d'; // 30 days
 
 // Google OAuth Client
+// Support both Web and iOS Client IDs
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID;
 
 /**
  * Generate JWT token for authenticated user
@@ -71,15 +73,34 @@ export async function verifyGoogleToken(idToken: string): Promise<{
   picture?: string;
 }> {
   try {
+    // Try verifying with both Web and iOS Client IDs
+    // iOS app sends tokens signed with iOS Client ID
+    const audiences = [
+      process.env.GOOGLE_CLIENT_ID!,  // Web Client ID
+    ];
+
+    // Add iOS Client ID if configured
+    if (GOOGLE_IOS_CLIENT_ID) {
+      audiences.push(GOOGLE_IOS_CLIENT_ID);
+    }
+
+    console.log('🔍 Verifying Google token with audiences:', audiences.map(a => a?.substring(0, 20) + '...'));
+
     const ticket = await googleClient.verifyIdToken({
       idToken,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: audiences,  // Accept tokens from both Web and iOS apps
     });
 
     const payload = ticket.getPayload();
     if (!payload) {
       throw new Error('Invalid Google token payload');
     }
+
+    console.log('✅ Google token verified successfully:', {
+      sub: payload.sub,
+      email: payload.email,
+      aud: payload.aud
+    });
 
     return {
       sub: payload.sub,  // Google's unique user ID
@@ -88,7 +109,7 @@ export async function verifyGoogleToken(idToken: string): Promise<{
       picture: payload.picture,
     };
   } catch (error) {
-    console.error('Google token verification failed:', error);
+    console.error('❌ Google token verification failed:', error);
     throw new Error('Invalid Google OAuth token');
   }
 }

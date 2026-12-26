@@ -72,7 +72,7 @@ $env:AZURE_SPEECH_REGION="eastus"
 ```
 
 检查:
-1. 环境变量是否正确设置: `echo $AZURE_SPEECH_KEY`
+1. 环境变量是否正确设置: `test -n "$AZURE_SPEECH_KEY" && echo 'SET' || echo 'NOT SET'`
 2. azure-cognitiveservices-speech 是否已安装: `pip list | grep azure`
 
 ## 4. 工作流程

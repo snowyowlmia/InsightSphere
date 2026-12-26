@@ -17,7 +17,7 @@
 - ✅ 已更新 `backend/.env`
   ```bash
   GOOGLE_CLIENT_ID=829589228131-vhmq5u6bjpruogvsv87369cq93q3sk7b.apps.googleusercontent.com
-  GOOGLE_CLIENT_SECRET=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
+  GOOGLE_CLIENT_SECRET=<your-new-google-client-secret>
   ```
 - ✅ 后端服务正在运行（Port 3000）
 - ✅ 健康检查通过: http://localhost:3000/health
@@ -300,7 +300,7 @@ Cmd + R           ← 运行应用
 ### 数据库验证
 ```bash
 # 运行这个命令查看新创建的用户
-PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere \
+psql -h localhost -U postgres -d insightsphere \
   -c "SELECT id, email, google_id, subscription_tier, created_at FROM users WHERE google_id IS NOT NULL ORDER BY created_at DESC LIMIT 1;"
 ```
 - [ ] 数据库中有新用户记录

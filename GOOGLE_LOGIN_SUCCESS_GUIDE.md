@@ -198,7 +198,7 @@ ifconfig | grep "inet " | grep -v 127.0.0.1 | awk '{print $2}'
 4. **数据库**
    ```bash
    # 查看新用户
-   PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere \
+   psql -h localhost -U postgres -d insightsphere \
      -c "SELECT id, email, google_id FROM users WHERE email = 'yululiuwork@gmail.com';"
    ```
 

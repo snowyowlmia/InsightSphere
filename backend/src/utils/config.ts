@@ -59,6 +59,16 @@ function getEnvVar(key: string, defaultValue?: string): string {
   return value;
 }
 
+function getJwtSecret(): string {
+  const value = getEnvVar('JWT_SECRET');
+  if (value.trim().length < 32 ||
+      value === 'insightsphere-secret-key-change-in-production' ||
+      value.startsWith('your-') || value.startsWith('<')) {
+    throw new Error('JWT_SECRET must be a randomly generated secret of at least 32 characters');
+  }
+  return value;
+}
+
 function getEnvVarOptional(key: string, defaultValue: string = ''): string {
   return process.env[key] || defaultValue;
 }
@@ -97,7 +107,7 @@ export const config: Config = {
   youtubeApiKey: getEnvVar('YOUTUBE_API_KEY'),
 
   // Authentication
-  jwtSecret: getEnvVar('JWT_SECRET'),
+  jwtSecret: getJwtSecret(),
   jwtExpiresIn: getEnvVar('JWT_EXPIRES_IN', '7d'),
 
   // OAuth (optional in development)

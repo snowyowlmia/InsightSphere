@@ -14,13 +14,12 @@ else
     exit 1
 fi
 
-# 2. 检查数据库连接
+# 2. 检查数据库连接 (使用 PostgreSQL 的 PGPASSWORD 环境变量或 ~/.pgpass，不在脚本中保存密码)
 echo "2️⃣  检查数据库连接..."
-if PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere -c "SELECT COUNT(*) FROM users;" > /dev/null 2>&1; then
-    USER_COUNT=$(PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere -t -c "SELECT COUNT(*) FROM users;")
+if USER_COUNT=$(psql -w -h localhost -U postgres -d insightsphere -t -c 'SELECT COUNT(*) FROM users;' 2>/dev/null); then
     echo "   ✅ 数据库连接正常 (当前用户数: $USER_COUNT)"
 else
-    echo "   ❌ 数据库连接失败"
+    echo "   ❌ 数据库连接失败 (请配置 PGPASSWORD 或 ~/.pgpass)"
     exit 1
 fi
 
@@ -60,10 +59,13 @@ fi
 
 # 5. 测试 JWT 生成和验证
 echo "5️⃣  测试 JWT 生成和验证..."
-cd ..
-JWT_TEST=$(node -e "
+JWT_TEST=$(node -r dotenv/config -e "
 const jwt = require('jsonwebtoken');
-const secret = process.env.JWT_SECRET || 'insightsphere-secret-key-change-in-production';
+const secret = process.env.JWT_SECRET;
+if (!secret || secret.trim().length < 32 || secret === 'insightsphere-secret-key-change-in-production' || secret.startsWith('your-') || secret.startsWith('<')) {
+  console.log('ERROR: JWT_SECRET must be configured securely');
+  process.exit(1);
+}
 try {
   const token = jwt.sign({ userId: 'test-user', userType: 'registered' }, secret, { expiresIn: '30d' });
   const decoded = jwt.verify(token, secret);
@@ -77,7 +79,9 @@ if [ "$JWT_TEST" = "OK" ]; then
     echo "   ✅ JWT 生成和验证正常"
 else
     echo "   ❌ JWT 测试失败: $JWT_TEST"
+    exit 1
 fi
+cd ..
 
 # 6. 检查 Xcode 项目
 echo "6️⃣  检查 Xcode 项目..."

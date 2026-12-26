@@ -50,7 +50,7 @@ npm install jsonwebtoken @types/jsonwebtoken google-auth-library apple-signin-au
 
 **Environment Variables Required**:
 ```bash
-JWT_SECRET=insightsphere-secret-key-change-in-production
+JWT_SECRET=<generate-a-random-secret>
 GOOGLE_CLIENT_ID=your-google-client-id  # Currently empty
 APPLE_CLIENT_ID=com.insightsphere.app   # Currently empty
 ```

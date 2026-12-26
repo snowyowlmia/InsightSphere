@@ -187,7 +187,7 @@ npm run dev
 ### 4.6 验证数据库
 
 ```bash
-PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere \
+psql -h localhost -U postgres -d insightsphere \
   -c "SELECT id, email, google_id, subscription_tier FROM users WHERE google_id IS NOT NULL;"
 ```
 

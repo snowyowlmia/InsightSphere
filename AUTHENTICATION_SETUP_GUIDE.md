@@ -138,7 +138,7 @@ GOOGLE_CLIENT_ID=
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
-DB_PASSWORD=Maomilaoshi123!!
+DB_PASSWORD=<your-local-db-password>
 DB_NAME=insightsphere
 
 # Anthropic API (已有)
@@ -185,9 +185,11 @@ node
 
 # 在 Node.js REPL 中:
 const jwt = require('jsonwebtoken');
-const secret = 'your-jwt-secret-from-env';
+require('dotenv').config();
+const secret = process.env.JWT_SECRET;
+if (!secret) throw new Error('JWT_SECRET is required');
 const token = jwt.sign({ userId: 'test-user-123', userType: 'registered' }, secret, { expiresIn: '30d' });
-console.log('Generated token:', token);
+console.log('Token generated');
 
 # 验证 token
 const decoded = jwt.verify(token, secret);
@@ -441,12 +443,14 @@ npm update apple-signin-auth
 ```bash
 # 1. 验证 JWT_SECRET 设置
 cd backend
-node -e "console.log(process.env.JWT_SECRET || 'NOT SET')"
+node -r dotenv/config -e "console.log(process.env.JWT_SECRET ? 'SET' : 'NOT SET')"
 
 # 2. 测试 JWT 生成和验证
 node
 > const jwt = require('jsonwebtoken');
-> const secret = process.env.JWT_SECRET || 'insightsphere-secret-key-change-in-production';
+> require('dotenv').config();
+> const secret = process.env.JWT_SECRET;
+> if (!secret) throw new Error('JWT_SECRET is required');
 > const token = jwt.sign({ userId: 'test' }, secret);
 > jwt.verify(token, secret);
 # 应该返回: { userId: 'test', iat: ..., exp: ... }
@@ -671,7 +675,7 @@ fi
 
 # 2. 检查数据库连接
 echo "2️⃣ 检查数据库连接..."
-PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere -c "SELECT COUNT(*) FROM users;" > /dev/null 2>&1
+psql -h localhost -U postgres -d insightsphere -c "SELECT COUNT(*) FROM users;" > /dev/null 2>&1
 if [ $? -eq 0 ]; then
     echo "   ✅ 数据库连接正常"
 else
@@ -691,7 +695,7 @@ fi
 if grep -q "JWT_SECRET=" .env && ! grep -q "JWT_SECRET=insightsphere-secret-key-change-in-production" .env; then
     echo "   ✅ JWT_SECRET 已自定义"
 else
-    echo "   ⚠️  JWT_SECRET 使用默认值 (生产环境需更改)"
+    echo "   ⚠️  JWT_SECRET 未配置或使用不安全的旧默认值"
 fi
 
 # 4. 检查认证端点

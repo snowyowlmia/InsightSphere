@@ -205,7 +205,7 @@ com.googleusercontent.apps.123456789-abcdefghij
 查询数据库验证用户已创建：
 
 ```bash
-PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere \
+psql -h localhost -U postgres -d insightsphere \
   -c "SELECT id, email, google_id, subscription_tier FROM users WHERE google_id IS NOT NULL;"
 ```
 

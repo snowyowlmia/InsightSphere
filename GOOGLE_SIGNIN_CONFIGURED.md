@@ -17,7 +17,7 @@
 
 ```bash
 GOOGLE_CLIENT_ID=829589228131-vhmq5u6bjpruogvsv87369cq93q3sk7b.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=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
+GOOGLE_CLIENT_SECRET=<your-new-google-client-secret>
 ```
 
 **文件位置**: `/Users/yululiu/Documents/InsightSphere/backend/.env`
@@ -138,7 +138,7 @@ GOOGLE_CLIENT_SECRET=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
 运行以下命令查看新创建的用户：
 
 ```bash
-PGPASSWORD="Maomilaoshi123!!" psql -h localhost -U postgres -d insightsphere \
+psql -h localhost -U postgres -d insightsphere \
   -c "SELECT id, email, google_id, subscription_tier, created_at FROM users WHERE google_id IS NOT NULL ORDER BY created_at DESC LIMIT 5;"
 ```
 

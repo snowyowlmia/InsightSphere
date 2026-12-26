@@ -6,8 +6,9 @@
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import appleSignin from 'apple-signin-auth';
+import { config } from '../utils/config';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'insightsphere-secret-key-change-in-production';
+const JWT_SECRET = config.jwtSecret;
 const JWT_EXPIRES_IN = '30d'; // 30 days
 
 // Google OAuth Client

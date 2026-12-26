@@ -62,12 +62,12 @@ git push -u origin main
 在Railway Dashboard:
 1. 选择你的项目
 2. 点击 "Variables" 标签
-3. 添加以下环境变量:
+3. 添加以下环境变量（使用新生成的密钥；不要将密钥写入仓库或 Dockerfile）:
 
 ```
-OPENAI_API_KEY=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
+OPENAI_API_KEY=<your-new-openai-api-key>
 
-AZURE_SPEECH_KEY=91b8TCcWM4XXoH54LPDu3FOqUiVj3enQn1q8VnlzRqALziWtLzcNJQQJ99BJAC8vTInXJ3w3AAAYACOGkXoA
+AZURE_SPEECH_KEY=<your-new-azure-speech-key>
 
 AZURE_SPEECH_REGION=westus2
 ```
